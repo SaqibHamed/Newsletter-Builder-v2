@@ -43,7 +43,7 @@ export function generateEmailHtml(
         return `            <!-- TITEL -->
             <tr>
               <td align="${align}" style="padding:0;text-align:${align};">
-                <h1 class="nl-font nl-h1" style="margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:28px;font-weight:bold;line-height:125%;color:#000000;text-align:${align};letter-spacing:-0.5px;">${escapeHtml(replacePersonalization(node.text))}</h1>
+                <h1 class="nl-font nl-h1" style="margin:0;padding:0;font-family:'Inter',Verdana,sans-serif;font-size:28px;font-weight:bold;line-height:125%;color:#000000;text-align:${align};letter-spacing:-0.5px;">${escapeHtml(replacePersonalization(node.text))}</h1>
               </td>
             </tr>`;
       }
@@ -53,7 +53,7 @@ export function generateEmailHtml(
         return `            <!-- UNTERÜBERSCHRIFT (H2) -->
             <tr>
               <td align="${align}" style="padding:0;text-align:${align};">
-                <h2 class="nl-font nl-h2" style="margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:20px;font-weight:bold;line-height:130%;color:#000000;text-align:${align};">${escapeHtml(replacePersonalization(node.text))}</h2>
+                <h2 class="nl-font nl-h2" style="margin:0;padding:0;font-family:'Inter',Verdana,sans-serif;font-size:20px;font-weight:bold;line-height:130%;color:#000000;text-align:${align};">${escapeHtml(replacePersonalization(node.text))}</h2>
               </td>
             </tr>`;
       }
@@ -63,7 +63,7 @@ export function generateEmailHtml(
         return `            <!-- ÜBERSCHRIFT H3 -->
             <tr>
               <td align="${align}" style="padding:0;text-align:${align};">
-                <h3 class="nl-font nl-h3" style="margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:bold;line-height:130%;color:#000000;text-align:${align};">${escapeHtml(replacePersonalization(node.text))}</h3>
+                <h3 class="nl-font nl-h3" style="margin:0;padding:0;font-family:'Inter',Verdana,sans-serif;font-size:18px;font-weight:bold;line-height:130%;color:#000000;text-align:${align};">${escapeHtml(replacePersonalization(node.text))}</h3>
               </td>
             </tr>`;
       }
@@ -75,14 +75,14 @@ export function generateEmailHtml(
         return `            <!-- FLIESSTEXT -->
             <tr>
               <td align="${align}" style="padding:0;text-align:${align};">
-                <p class="nl-font nl-body" style="margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:normal;line-height:150%;color:#000000;white-space:pre-line;text-align:${align};">${formattedText}</p>
+                <p class="nl-font nl-body" style="margin:0;padding:0;font-family:'Inter',Verdana,sans-serif;font-size:16px;font-weight:normal;line-height:150%;color:#000000;white-space:pre-line;text-align:${align};">${formattedText}</p>
               </td>
             </tr>`;
       }
 
       case 'graphic': {
         const captionHtml = node.caption
-          ? `\n                <p class="nl-font" style="margin:8px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:150%;color:#666666;text-align:center;">${escapeHtml(node.caption)}</p>`
+          ? `\n                <p class="nl-font" style="margin:8px 0 0 0;font-family:'Inter',Verdana,sans-serif;font-size:14px;line-height:150%;color:#666666;text-align:center;">${escapeHtml(node.caption)}</p>`
           : '';
         const isPlaceholder = isPlaceholderGraphic(node.imageUrl);
         let mediaHtml = '';
@@ -91,7 +91,7 @@ export function generateEmailHtml(
           mediaHtml = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:separate;margin:0 auto;">
                   <tr>
                     <td align="center" valign="middle" height="402" bgcolor="#F4F4F6" style="height:402px;background-color:#F4F4F6;border:1px dashed #CBD5E1;border-radius:12px;text-align:center;padding:24px;">
-                      <span class="nl-font" style="font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:bold;color:#64748B;letter-spacing:0.5px;display:inline-block;">${escapeHtml(placeholderTag)}</span>
+                      <span class="nl-font" style="font-family:'Inter',Verdana,sans-serif;font-size:15px;font-weight:bold;color:#64748B;letter-spacing:0.5px;display:inline-block;">${escapeHtml(placeholderTag)}</span>
                     </td>
                   </tr>
                 </table>`;
@@ -118,8 +118,8 @@ export function generateEmailHtml(
               // Führende Bullet-Zeichen bereinigen, um Doppel-Bullets zu verhindern
               const cleanedItem = item.replace(/^[\s•\-\*\u2022\u25CF\u25CB\u25AA\u25AB]+\s*/, '');
               return `                  <tr>
-                    <td width="20" valign="top" style="width:20px;padding:0 0 10px 0;font-family:Arial,Helvetica,sans-serif;font-size:18px;line-height:150%;color:#2E3E6C;text-align:left;">&bull;</td>
-                    <td valign="top" class="nl-font" style="padding:0 0 10px 0;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:150%;color:#000000;text-align:left;">${formatInlineLinks(
+                    <td width="20" valign="top" style="width:20px;padding:0 0 10px 0;font-family:'Inter',Verdana,sans-serif;font-size:18px;line-height:150%;color:#2E3E6C;text-align:left;">&bull;</td>
+                    <td valign="top" class="nl-font" style="padding:0 0 10px 0;font-family:'Inter',Verdana,sans-serif;font-size:16px;line-height:150%;color:#000000;text-align:left;">${formatInlineLinks(
                       escapeHtml(replacePersonalization(cleanedItem))
                     )}</td>
                   </tr>`;
@@ -143,8 +143,8 @@ ${items}
           .map(
             (item, idx) =>
               `                  <tr>
-                    <td width="28" valign="top" class="nl-font" style="width:28px;padding:0 0 10px 0;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;line-height:150%;color:#2E3E6C;text-align:left;">${idx + 1}.</td>
-                    <td valign="top" class="nl-font" style="padding:0 0 10px 0;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:150%;color:#000000;text-align:left;">${formatInlineLinks(
+                    <td width="28" valign="top" class="nl-font" style="width:28px;padding:0 0 10px 0;font-family:'Inter',Verdana,sans-serif;font-size:16px;font-weight:bold;line-height:150%;color:#2E3E6C;text-align:left;">${idx + 1}.</td>
+                    <td valign="top" class="nl-font" style="padding:0 0 10px 0;font-family:'Inter',Verdana,sans-serif;font-size:16px;line-height:150%;color:#000000;text-align:left;">${formatInlineLinks(
                       escapeHtml(replacePersonalization(item))
                     )}</td>
                   </tr>`
@@ -169,7 +169,7 @@ ${items}
           mediaHtml = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:separate;">
                       <tr>
                         <td align="center" valign="middle" height="180" bgcolor="#F4F4F6" style="height:180px;background-color:#F4F4F6;border:1px dashed #CBD5E1;border-radius:12px;text-align:center;padding:16px;">
-                          <span class="nl-font" style="font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:bold;color:#64748B;">${escapeHtml(placeholderTag)}</span>
+                          <span class="nl-font" style="font-family:'Inter',Verdana,sans-serif;font-size:13px;font-weight:bold;color:#64748B;">${escapeHtml(placeholderTag)}</span>
                         </td>
                       </tr>
                     </table>`;
@@ -181,7 +181,7 @@ ${items}
           ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:12px;">
                       <tr>
                         <td bgcolor="#2E3E6C" style="background-color:#2E3E6C;border-radius:12px;padding:10px 20px;">
-                          <a href="${escapeAttr(node.buttonUrl || '#')}" target="_blank" rel="noopener noreferrer" class="nl-font" style="color:#FFFFFF;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:bold;line-height:120%;text-decoration:none;display:inline-block;">${escapeHtml(node.buttonText)}</a>
+                          <a href="${escapeAttr(node.buttonUrl || '#')}" target="_blank" rel="noopener noreferrer" class="nl-font" style="color:#FFFFFF;font-family:'Inter',Verdana,sans-serif;font-size:15px;font-weight:bold;line-height:120%;text-decoration:none;display:inline-block;">${escapeHtml(node.buttonText)}</a>
                         </td>
                       </tr>
                     </table>`
@@ -189,48 +189,45 @@ ${items}
 
         return `            <!-- 2 SPALTEN (BILD LINKS) FLUID HYBRID & OUTLOOK-SAFE -->
             <tr>
-              <td style="padding:0;">
+              <td style="padding:0;font-size:0;text-align:left;">
                 <!--[if (gte mso 9)|(IE)]>
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;">
                 <tr>
                 <td width="240" valign="top" style="width:240px;padding:0 0 16px 0;">
-                  ${mediaHtml}
+                <![endif]-->
+                <div class="nl-col-left" style="display:inline-block;width:100%;max-width:240px;vertical-align:top;box-sizing:border-box;">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;">
+                    <tr>
+                      <td valign="top" style="padding:0 0 16px 0;">
+                        ${mediaHtml}
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+                <!--[if (gte mso 9)|(IE)]>
                 </td>
-                <td width="20" style="width:20px;font-size:1px;line-height:1px;">&nbsp;</td>
-                <td width="276" valign="top" style="width:276px;padding:0 0 16px 0;">
-                  <h3 class="nl-font" style="margin:0 0 8px 0;font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:bold;line-height:130%;color:#000000;">
-                    ${escapeHtml(replacePersonalization(node.heading))}
-                  </h3>
-                  <p class="nl-font" style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:normal;line-height:150%;color:#000000;">
-                    ${formatInlineLinks(escapeHtml(replacePersonalization(node.paragraph)))}
-                  </p>
-                  ${btnHtml}
+                <td width="296" valign="top" style="width:296px;padding:0 0 16px 0;">
+                <![endif]-->
+                <div class="nl-col-right" style="display:inline-block;width:100%;max-width:296px;vertical-align:top;box-sizing:border-box;">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;">
+                    <tr>
+                      <td class="nl-col-text-td nl-col-text-leftgap" valign="top" style="padding:0 0 16px 20px;">
+                        <h3 class="nl-font" style="margin:0 0 8px 0;font-family:'Inter',Verdana,sans-serif;font-size:18px;font-weight:bold;line-height:130%;color:#000000;">
+                          ${escapeHtml(replacePersonalization(node.heading))}
+                        </h3>
+                        <p class="nl-font" style="margin:0;font-family:'Inter',Verdana,sans-serif;font-size:16px;font-weight:normal;line-height:150%;color:#000000;">
+                          ${formatInlineLinks(escapeHtml(replacePersonalization(node.paragraph)))}
+                        </p>
+                        ${btnHtml}
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+                <!--[if (gte mso 9)|(IE)]>
                 </td>
                 </tr>
                 </table>
                 <![endif]-->
-                <!--[if !mso]><!-->
-                <table role="presentation" class="nl-col-left" align="left" width="46%" cellpadding="0" cellspacing="0" border="0" style="width:46%;max-width:100%;border-collapse:collapse;">
-                  <tr>
-                    <td valign="top" style="padding:0 0 16px 0;">
-                      ${mediaHtml}
-                    </td>
-                  </tr>
-                </table>
-                <table role="presentation" class="nl-col-right" align="right" width="50%" cellpadding="0" cellspacing="0" border="0" style="width:50%;max-width:100%;border-collapse:collapse;">
-                  <tr>
-                    <td valign="top" style="padding:0 0 16px 0;">
-                      <h3 class="nl-font" style="margin:0 0 8px 0;font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:bold;line-height:130%;color:#000000;">
-                        ${escapeHtml(replacePersonalization(node.heading))}
-                      </h3>
-                      <p class="nl-font" style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:normal;line-height:150%;color:#000000;">
-                        ${formatInlineLinks(escapeHtml(replacePersonalization(node.paragraph)))}
-                      </p>
-                      ${btnHtml}
-                    </td>
-                  </tr>
-                </table>
-                <!--<![endif]-->
               </td>
             </tr>`;
       }
@@ -243,7 +240,7 @@ ${items}
           mediaHtml = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:separate;">
                       <tr>
                         <td align="center" valign="middle" height="180" bgcolor="#F4F4F6" style="height:180px;background-color:#F4F4F6;border:1px dashed #CBD5E1;border-radius:12px;text-align:center;padding:16px;">
-                          <span class="nl-font" style="font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:bold;color:#64748B;">${escapeHtml(placeholderTag)}</span>
+                          <span class="nl-font" style="font-family:'Inter',Verdana,sans-serif;font-size:13px;font-weight:bold;color:#64748B;">${escapeHtml(placeholderTag)}</span>
                         </td>
                       </tr>
                     </table>`;
@@ -255,7 +252,7 @@ ${items}
           ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:12px;">
                       <tr>
                         <td bgcolor="#2E3E6C" style="background-color:#2E3E6C;border-radius:12px;padding:10px 20px;">
-                          <a href="${escapeAttr(node.buttonUrl || '#')}" target="_blank" rel="noopener noreferrer" class="nl-font" style="color:#FFFFFF;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:bold;line-height:120%;text-decoration:none;display:inline-block;">${escapeHtml(node.buttonText)}</a>
+                          <a href="${escapeAttr(node.buttonUrl || '#')}" target="_blank" rel="noopener noreferrer" class="nl-font" style="color:#FFFFFF;font-family:'Inter',Verdana,sans-serif;font-size:15px;font-weight:bold;line-height:120%;text-decoration:none;display:inline-block;">${escapeHtml(node.buttonText)}</a>
                         </td>
                       </tr>
                     </table>`
@@ -263,48 +260,45 @@ ${items}
 
         return `            <!-- 2 SPALTEN (BILD RECHTS) FLUID HYBRID & OUTLOOK-SAFE -->
             <tr>
-              <td style="padding:0;">
+              <td style="padding:0;font-size:0;text-align:left;">
                 <!--[if (gte mso 9)|(IE)]>
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;">
                 <tr>
-                <td width="276" valign="top" style="width:276px;padding:0 0 16px 0;">
-                  <h3 class="nl-font" style="margin:0 0 8px 0;font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:bold;line-height:130%;color:#000000;">
-                    ${escapeHtml(replacePersonalization(node.heading))}
-                  </h3>
-                  <p class="nl-font" style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:normal;line-height:150%;color:#000000;">
-                    ${formatInlineLinks(escapeHtml(replacePersonalization(node.paragraph)))}
-                  </p>
-                  ${btnHtml}
+                <td width="296" valign="top" style="width:296px;padding:0 0 16px 0;">
+                <![endif]-->
+                <div class="nl-col-right" style="display:inline-block;width:100%;max-width:296px;vertical-align:top;box-sizing:border-box;">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;">
+                    <tr>
+                      <td class="nl-col-text-td nl-col-text-rightgap" valign="top" style="padding:0 20px 16px 0;">
+                        <h3 class="nl-font" style="margin:0 0 8px 0;font-family:'Inter',Verdana,sans-serif;font-size:18px;font-weight:bold;line-height:130%;color:#000000;">
+                          ${escapeHtml(replacePersonalization(node.heading))}
+                        </h3>
+                        <p class="nl-font" style="margin:0;font-family:'Inter',Verdana,sans-serif;font-size:16px;font-weight:normal;line-height:150%;color:#000000;">
+                          ${formatInlineLinks(escapeHtml(replacePersonalization(node.paragraph)))}
+                        </p>
+                        ${btnHtml}
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+                <!--[if (gte mso 9)|(IE)]>
                 </td>
-                <td width="20" style="width:20px;font-size:1px;line-height:1px;">&nbsp;</td>
                 <td width="240" valign="top" style="width:240px;padding:0 0 16px 0;">
-                  ${mediaHtml}
+                <![endif]-->
+                <div class="nl-col-left" style="display:inline-block;width:100%;max-width:240px;vertical-align:top;box-sizing:border-box;">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;">
+                    <tr>
+                      <td valign="top" style="padding:0 0 16px 0;">
+                        ${mediaHtml}
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+                <!--[if (gte mso 9)|(IE)]>
                 </td>
                 </tr>
                 </table>
                 <![endif]-->
-                <!--[if !mso]><!-->
-                <table role="presentation" class="nl-col-right" align="left" width="50%" cellpadding="0" cellspacing="0" border="0" style="width:50%;max-width:100%;border-collapse:collapse;">
-                  <tr>
-                    <td valign="top" style="padding:0 0 16px 0;">
-                      <h3 class="nl-font" style="margin:0 0 8px 0;font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:bold;line-height:130%;color:#000000;">
-                        ${escapeHtml(replacePersonalization(node.heading))}
-                      </h3>
-                      <p class="nl-font" style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:normal;line-height:150%;color:#000000;">
-                        ${formatInlineLinks(escapeHtml(replacePersonalization(node.paragraph)))}
-                      </p>
-                      ${btnHtml}
-                    </td>
-                  </tr>
-                </table>
-                <table role="presentation" class="nl-col-left" align="right" width="46%" cellpadding="0" cellspacing="0" border="0" style="width:46%;max-width:100%;border-collapse:collapse;">
-                  <tr>
-                    <td valign="top" style="padding:0 0 16px 0;">
-                      ${mediaHtml}
-                    </td>
-                  </tr>
-                </table>
-                <!--<![endif]-->
               </td>
             </tr>`;
       }
@@ -317,7 +311,7 @@ ${items}
                 <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="${align}" style="border-collapse:separate;margin:${align === 'center' ? '0 auto' : align === 'right' ? '0 0 0 auto' : '0'};">
                   <tr>
                     <td align="center" bgcolor="#2E3E6C" style="background-color:#2E3E6C;border-radius:12px;padding:14px 28px;">
-                      <a href="${escapeAttr(node.url || '#')}" target="_blank" rel="noopener noreferrer" class="nl-font" style="color:#FFFFFF;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;line-height:120%;text-decoration:none;display:inline-block;letter-spacing:0.2px;">${escapeHtml(node.label)}</a>
+                      <a href="${escapeAttr(node.url || '#')}" target="_blank" rel="noopener noreferrer" class="nl-font" style="color:#FFFFFF;font-family:'Inter',Verdana,sans-serif;font-size:16px;font-weight:bold;line-height:120%;text-decoration:none;display:inline-block;letter-spacing:0.2px;">${escapeHtml(node.label)}</a>
                     </td>
                   </tr>
                 </table>
@@ -343,7 +337,7 @@ ${items}
           mediaHtml = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:separate;">
                       <tr>
                         <td align="center" valign="middle" height="378" bgcolor="#EFEFF2" style="height:378px;background-color:#EFEFF2;border:1px dashed #CBD5E1;border-radius:12px;text-align:center;padding:24px;">
-                          <span class="nl-font" style="font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:bold;color:#64748B;letter-spacing:0.5px;display:inline-block;">${escapeHtml(placeholderTag)}</span>
+                          <span class="nl-font" style="font-family:'Inter',Verdana,sans-serif;font-size:15px;font-weight:bold;color:#64748B;letter-spacing:0.5px;display:inline-block;">${escapeHtml(placeholderTag)}</span>
                         </td>
                       </tr>
                     </table>`;
@@ -363,17 +357,17 @@ ${items}
                       <!-- 2. Marke, Modell & Preis -->
                       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:12px;">
                         <tr>
-                          <td class="nl-font" style="font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:500;color:#71717A;line-height:130%;padding-bottom:2px;">
+                          <td class="nl-font" style="font-family:'Inter',Verdana,sans-serif;font-size:13px;font-weight:500;color:#71717A;line-height:130%;padding-bottom:2px;">
                             ${escapeHtml(replacePersonalization(brand))}
                           </td>
                         </tr>
                         <tr>
-                          <td class="nl-font" style="font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:bold;line-height:130%;color:#09090B;padding-bottom:4px;">
+                          <td class="nl-font" style="font-family:'Inter',Verdana,sans-serif;font-size:18px;font-weight:bold;line-height:130%;color:#09090B;padding-bottom:4px;">
                             ${escapeHtml(replacePersonalization(model))}
                           </td>
                         </tr>
                         <tr>
-                          <td class="nl-font" style="font-family:Arial,Helvetica,sans-serif;font-size:22px;font-weight:bold;line-height:120%;color:#09090B;padding-bottom:12px;">
+                          <td class="nl-font" style="font-family:'Inter',Verdana,sans-serif;font-size:22px;font-weight:bold;line-height:120%;color:#09090B;padding-bottom:12px;">
                             ${escapeHtml(replacePersonalization(price))}
                           </td>
                         </tr>
@@ -389,52 +383,16 @@ ${items}
                           return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="background-color:#FFFFFF;border:1px solid #E4E4E7;border-radius:8px;border-collapse:separate;width:100%;">
                             <tr>
                               <td valign="top" style="padding:6px 8px;text-align:left;height:42px;box-sizing:border-box;">
-                                <div class="nl-font" style="font-family:Arial,Helvetica,sans-serif;font-size:10px;color:#71717A;line-height:12px;margin-bottom:2px;font-weight:500;">${escapeHtml(label)}</div>
-                                <div class="nl-font" style="font-family:Arial,Helvetica,sans-serif;font-size:${fontSize};letter-spacing:${letterSpacing};color:#18181B;font-weight:bold;line-height:14px;word-break:break-word;overflow:hidden;">${escapeHtml(displayVal)}</div>
+                                <div class="nl-font" style="font-family:'Inter',Verdana,sans-serif;font-size:10px;color:#71717A;line-height:12px;margin-bottom:2px;font-weight:500;">${escapeHtml(label)}</div>
+                                <div class="nl-font" style="font-family:'Inter',Verdana,sans-serif;font-size:${fontSize};letter-spacing:${letterSpacing};color:#18181B;font-weight:bold;line-height:14px;word-break:break-word;overflow:hidden;">${escapeHtml(displayVal)}</div>
                               </td>
                             </tr>
                           </table>`;
                         };
 
                         return `
-                      <!-- DESKTOP ANSICHT: 3 SPALTEN x 2 ZEILEN (1 2 3 / 4 5 6) -->
-                      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="nl-specs-desktop" style="width:100%;border-collapse:separate;">
-                        <!-- Reihe 1: Datum (1), Kilometer (2), Leistung (3) -->
-                        <tr>
-                          <td width="32%" valign="top" style="width:32%;padding:0;">
-                            ${renderSpecCard('Datum', dateVal)}
-                          </td>
-                          <td width="2%" style="width:2%;font-size:1px;line-height:1px;">&nbsp;</td>
-                          <td width="32%" valign="top" style="width:32%;padding:0;">
-                            ${renderSpecCard('Kilometer', mileageVal)}
-                          </td>
-                          <td width="2%" style="width:2%;font-size:1px;line-height:1px;">&nbsp;</td>
-                          <td width="32%" valign="top" style="width:32%;padding:0;">
-                            ${renderSpecCard('Leistung', powerVal)}
-                          </td>
-                        </tr>
-                        <tr>
-                          <td height="8" colspan="5" style="height:8px;font-size:1px;line-height:8px;">&nbsp;</td>
-                        </tr>
-                        <!-- Reihe 2: Getriebe (4), Treibstoff (5), Antrieb (6) -->
-                        <tr>
-                          <td width="32%" valign="top" style="width:32%;padding:0;">
-                            ${renderSpecCard('Getriebe', transVal)}
-                          </td>
-                          <td width="2%" style="width:2%;font-size:1px;line-height:1px;">&nbsp;</td>
-                          <td width="32%" valign="top" style="width:32%;padding:0;">
-                            ${renderSpecCard('Treibstoff', fuelVal)}
-                          </td>
-                          <td width="2%" style="width:2%;font-size:1px;line-height:1px;">&nbsp;</td>
-                          <td width="32%" valign="top" style="width:32%;padding:0;">
-                            ${renderSpecCard('Antrieb', driveVal)}
-                          </td>
-                        </tr>
-                      </table>
-
-                      <!-- MOBILE & TABLET ANSICHT: 2 SPALTEN x 3 ZEILEN (1 2 / 3 4 / 5 6) -->
-                      <!--[if !mso]><!-->
-                      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="nl-specs-mobile" style="display:none;mso-hide:all;max-height:0;overflow:hidden;font-size:0;width:100%;border-collapse:separate;">
+                      <!-- 6-PACK SPEZIFIKATIONEN: 2 NEBENEINANDER x 3 STÖCKIG (100% OUTLOOK- & CLIENT-SICHER) -->
+                      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:separate;">
                         <!-- Reihe 1: Datum (1), Kilometer (2) -->
                         <tr>
                           <td width="48%" valign="top" style="width:48%;padding:0;">
@@ -471,8 +429,7 @@ ${items}
                             ${renderSpecCard('Antrieb', driveVal)}
                           </td>
                         </tr>
-                      </table>
-                      <!--<![endif]-->`;
+                      </table>`;
                       })()}
                     </td>
                   </tr>
@@ -488,7 +445,7 @@ ${items}
         return `            <!-- URL / LINK -->
             <tr>
               <td align="${align}" style="padding:4px 0;text-align:${align};">
-                <a href="${escapeAttr(targetUrl)}" target="_blank" rel="noopener noreferrer" class="nl-font" style="font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;line-height:150%;color:#2E3E6C;text-decoration:underline;word-break:break-all;">${escapeHtml(replacePersonalization(displayLabel))}</a>
+                <a href="${escapeAttr(targetUrl)}" target="_blank" rel="noopener noreferrer" class="nl-font" style="font-family:'Inter',Verdana,sans-serif;font-size:16px;font-weight:bold;line-height:150%;color:#2E3E6C;text-decoration:underline;word-break:break-all;">${escapeHtml(replacePersonalization(displayLabel))}</a>
               </td>
             </tr>`;
       }
@@ -540,7 +497,7 @@ ${items}
   <title>${escapeHtml(meta.subject)}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet" />
   <!--[if mso]>
   <xml>
     <o:OfficeDocumentSettings>
@@ -550,9 +507,9 @@ ${items}
   </xml>
   <style type="text/css">
     body, table, td, p, a, li, blockquote, h1, h2, h3, h4, h5, h6, span, strong, b {
-      font-family: Arial, Helvetica, sans-serif !important;
+      font-family: Verdana, sans-serif !important;
     }
-    .nl-specs-mobile, .nl-mobile-only {
+    .nl-mobile-only {
       mso-hide: all !important;
       display: none !important;
       font-size: 0 !important;
@@ -589,7 +546,7 @@ ${items}
       min-width: 100% !important;
       height: 100% !important;
       background-color: #F6F6F8 !important;
-      font-family: Arial, Helvetica, sans-serif;
+      font-family: 'Inter', Verdana, sans-serif;
     }
     a {
       text-decoration: underline;
@@ -598,7 +555,8 @@ ${items}
     /* Web Font progressive enhancement für moderne Clients */
     @media screen {
       .nl-font {
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif !important;
+        font-family: 'Inter', Verdana, sans-serif !important;
+        font-optical-sizing: auto !important;
       }
     }
     center {
@@ -661,26 +619,6 @@ ${items}
     div[style*="margin: 16px 0"] {
       margin: 0 !important;
     }
-    /* Spezifikationen Fahrzeugkarte: Desktop 3 Spalten (1 2 3 / 4 5 6) */
-    .nl-specs-desktop {
-      display: table !important;
-      width: 100% !important;
-    }
-    .nl-specs-mobile {
-      display: none !important;
-      max-height: 0px !important;
-      overflow: hidden !important;
-      mso-hide: all !important;
-      font-size: 0 !important;
-      line-height: 0 !important;
-    }
-    .nl-spec-col {
-      width: 33.333% !important;
-      max-width: 33.333% !important;
-      display: inline-block !important;
-      vertical-align: top !important;
-      box-sizing: border-box !important;
-    }
     /* Desktop Erweiterung */
     @media only screen and (min-width: 621px) {
       .nl-card-block {
@@ -717,30 +655,12 @@ ${items}
         max-width: 100% !important;
         float: none !important;
         display: block !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
       }
-      /* Spezifikationen Fahrzeugkarte: Mobile/Tablet 2 Spalten (1 2 / 3 4 / 5 6) */
-      .nl-specs-desktop {
-        display: none !important;
-        max-height: 0 !important;
-        overflow: hidden !important;
-        mso-hide: all !important;
-        font-size: 0 !important;
-        line-height: 0 !important;
-      }
-      .nl-specs-mobile {
-        display: table !important;
-        max-height: none !important;
-        overflow: visible !important;
-        font-size: 13px !important;
-        line-height: normal !important;
-        width: 100% !important;
-      }
-      .nl-spec-col {
-        width: 50% !important;
-        max-width: 50% !important;
-        display: inline-block !important;
-        vertical-align: top !important;
-        box-sizing: border-box !important;
+      .nl-col-text-td {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
       }
       .nl-spec-cell-td {
         padding: 0 3px 6px 3px !important;
@@ -774,7 +694,7 @@ ${items}
     }
   </style>
 </head>
-<body class="body" bgcolor="#F6F6F8" style="margin:0;padding:0;width:100%;min-width:100%;background-color:#F6F6F8;font-family:Arial,Helvetica,sans-serif;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-align:center;">
+<body class="body" bgcolor="#F6F6F8" style="margin:0;padding:0;width:100%;min-width:100%;background-color:#F6F6F8;font-family:'Inter',Verdana,sans-serif;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-align:center;">
   <!-- Preheader Text (unsichtbar im Textkörper, sichtbar in Posteingangsliste) -->
   <div style="display:none;font-size:1px;color:#F6F6F8;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">
     ${escapeHtml(meta.preheader)}
@@ -820,7 +740,7 @@ ${nodeRowsWithSpacers}
                   <!-- Feste Grussformel am Ende des Inhaltsblocks -->
                   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin-top:28px;border-top:1px solid #E5E5E8;">
                     <tr>
-                      <td class="nl-font" style="padding-top:20px;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:150%;color:#000000;text-align:left;">
+                      <td class="nl-font" style="padding-top:20px;font-family:'Inter',Verdana,sans-serif;font-size:16px;line-height:150%;color:#000000;text-align:left;">
                         ${
                           company.valedictionStyle === 'informal'
                             ? 'Liebe Gr&uuml;sse<br />Dein autolina Team'
@@ -852,7 +772,7 @@ ${nodeRowsWithSpacers}
 
                     <!-- 2. Adressblock -->
                     <tr>
-                      <td align="center" class="nl-font" style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:150%;color:#000000;padding-bottom:20px;text-align:center;">
+                      <td align="center" class="nl-font" style="font-family:'Inter',Verdana,sans-serif;font-size:14px;line-height:150%;color:#000000;padding-bottom:20px;text-align:center;">
                         autolina.ch ag<br />
                         Bahnhofstrasse 24c<br />
                         8570 Weinfelden, Schweiz<br />
@@ -922,7 +842,7 @@ ${nodeRowsWithSpacers}
 
               <!-- ================= BLOCK 4: SICHERHEITSHINWEIS ================= -->
               <tr>
-                <td align="left" bgcolor="#1B4B97" style="background-color:#1B4B97;border-radius:20px;border:1px solid #163E7D;padding:24px 20px;color:#FFFFFF;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:150%;width:100%;box-sizing:border-box;">
+                <td align="left" bgcolor="#1B4B97" style="background-color:#1B4B97;border-radius:20px;border:1px solid #163E7D;padding:24px 20px;color:#FFFFFF;font-family:'Inter',Verdana,sans-serif;font-size:14px;line-height:150%;width:100%;box-sizing:border-box;">
                   <p class="nl-font" style="margin:0;padding:0;color:#FFFFFF;font-size:14px;line-height:150%;">
                     <strong style="color:#FFFFFF;font-weight:bold;">Vorsicht vor Betr&uuml;gern:</strong> autolina w&uuml;rde Sie nie nach Ihrem Passwort oder pers&ouml;nlichen Daten fragen oder Sie auffordern, diese zu &auml;ndern. Sollten Sie eine E-Mail mit einer entsprechenden Aufforderung erhalten, bitten wir Sie, die betreffende E-Mail zu ignorieren und umgehend unseren Support unter <a href="mailto:service@autolina.ch" style="color:#FFFFFF;text-decoration:underline;font-weight:bold;">service@autolina.ch</a> zu kontaktieren.
                   </p>

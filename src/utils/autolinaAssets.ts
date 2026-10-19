@@ -733,8 +733,8 @@ export function getSocialMediaLinksHtml(): string {
   const cells = links
     .map(
       (link, idx) =>
-        `<td align="center" style="padding:4px 10px;font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:600;line-height:120%;">
-          <a href="${link.url}" target="_blank" rel="noopener noreferrer" style="color:#000000;text-decoration:none;font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:600;display:inline-block;">${link.name}</a>
+        `<td align="center" style="padding:4px 10px;font-family:'Inter',Verdana,sans-serif;font-size:13px;font-weight:600;line-height:120%;">
+          <a href="${link.url}" target="_blank" rel="noopener noreferrer" style="color:#000000;text-decoration:none;font-family:'Inter',Verdana,sans-serif;font-size:13px;font-weight:600;display:inline-block;">${link.name}</a>
         </td>${
           idx < links.length - 1
             ? `<td style="color:#CBD5E1;font-size:12px;line-height:1;padding:0 2px;vertical-align:middle;">&bull;</td>`

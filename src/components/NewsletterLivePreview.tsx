@@ -1060,14 +1060,8 @@ export const NewsletterLivePreview: React.FC<NewsletterLivePreviewProps> = ({
                           </div>
                         </div>
 
-                        {/* 3. 6 Spezifikationen (Responsive: PC = 3 Spalten x 2 Reihen, Mobile/Tablet = 2 Spalten x 3 Reihen) */}
-                        <div
-                          className={
-                            device === 'desktop'
-                              ? 'grid grid-cols-3 gap-2'
-                              : 'grid grid-cols-2 gap-2'
-                          }
-                        >
+                        {/* 3. 6 Spezifikationen (6-Pack: 2 nebeneinander und 3-stöckig) */}
+                        <div className="grid grid-cols-2 gap-2">
                           {/* 1. Datum */}
                           <div className="bg-white rounded-xl px-2.5 py-2 flex items-center gap-1.5 sm:gap-2 border border-slate-100 shadow-2xs min-w-0">
                             <VehicleDateIcon className="w-3.5 h-3.5 text-zinc-500 shrink-0" />

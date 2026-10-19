@@ -56,7 +56,7 @@ export const Header: React.FC<HeaderProps> = ({
             <select
               id="template-selector-dropdown"
               onChange={(e) => onSelectTemplate(e.target.value)}
-              defaultValue="standard-briefing"
+              defaultValue={sampleTemplates[0]?.id || 'dealer-lead-request'}
               aria-label="Newsletter-Vorlage auswählen"
               className="text-xs font-medium pl-8 pr-7 py-1.5 bg-zinc-50 hover:bg-zinc-100 border border-zinc-200 rounded-lg text-zinc-700 focus:outline-none focus:ring-1 focus:ring-zinc-900 cursor-pointer transition-colors"
             >
