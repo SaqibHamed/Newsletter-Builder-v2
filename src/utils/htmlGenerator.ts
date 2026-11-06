@@ -8,7 +8,15 @@ import {
   getSocialMediaLinksHtml,
   formatPlaceholderTag,
   isPlaceholderGraphic,
+  convertToActiveHostedTags,
+  replaceSystemTags,
 } from './autolinaAssets';
+
+export type EmailExportFormat = 'active_hosted' | 'it_tags' | 'sample_data';
+
+export interface GenerateEmailOptions {
+  exportFormat?: EmailExportFormat;
+}
 
 /**
  * Generiert 100% E-Mail-Client-kompatibles HTML gemäss Industriestandards (Litmus, Campaign Monitor, Email on Acid).
@@ -30,10 +38,20 @@ import {
 export function generateEmailHtml(
   nodes: NewsletterNode[],
   meta: NewsletterMeta,
-  company: CompanySettings
+  company: CompanySettings,
+  options?: GenerateEmailOptions
 ): string {
-  const replacePersonalization = (str: string) => {
-    return str || '';
+  const exportFormat: EmailExportFormat = options?.exportFormat || 'active_hosted';
+
+  const replacePersonalization = (str: string): string => {
+    if (!str) return '';
+    if (exportFormat === 'sample_data') {
+      return replaceSystemTags(str);
+    }
+    if (exportFormat === 'active_hosted') {
+      return convertToActiveHostedTags(str);
+    }
+    return str;
   };
 
   const renderNodeHtml = (node: NewsletterNode): string => {
@@ -181,7 +199,7 @@ ${items}
           ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:12px;">
                       <tr>
                         <td bgcolor="#2E3E6C" style="background-color:#2E3E6C;border-radius:12px;padding:10px 20px;">
-                          <a href="${escapeAttr(node.buttonUrl || '#')}" target="_blank" rel="noopener noreferrer" class="nl-font" style="color:#FFFFFF;font-family:'Inter',Verdana,sans-serif;font-size:15px;font-weight:bold;line-height:120%;text-decoration:none;display:inline-block;">${escapeHtml(node.buttonText)}</a>
+                          <a href="${escapeAttr(replacePersonalization(node.buttonUrl || '#'))}" target="_blank" rel="noopener noreferrer" class="nl-font" style="color:#FFFFFF;font-family:'Inter',Verdana,sans-serif;font-size:15px;font-weight:bold;line-height:120%;text-decoration:none;display:inline-block;">${escapeHtml(replacePersonalization(node.buttonText))}</a>
                         </td>
                       </tr>
                     </table>`
@@ -252,7 +270,7 @@ ${items}
           ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:12px;">
                       <tr>
                         <td bgcolor="#2E3E6C" style="background-color:#2E3E6C;border-radius:12px;padding:10px 20px;">
-                          <a href="${escapeAttr(node.buttonUrl || '#')}" target="_blank" rel="noopener noreferrer" class="nl-font" style="color:#FFFFFF;font-family:'Inter',Verdana,sans-serif;font-size:15px;font-weight:bold;line-height:120%;text-decoration:none;display:inline-block;">${escapeHtml(node.buttonText)}</a>
+                          <a href="${escapeAttr(replacePersonalization(node.buttonUrl || '#'))}" target="_blank" rel="noopener noreferrer" class="nl-font" style="color:#FFFFFF;font-family:'Inter',Verdana,sans-serif;font-size:15px;font-weight:bold;line-height:120%;text-decoration:none;display:inline-block;">${escapeHtml(replacePersonalization(node.buttonText))}</a>
                         </td>
                       </tr>
                     </table>`
@@ -311,7 +329,7 @@ ${items}
                 <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="${align}" style="border-collapse:separate;margin:${align === 'center' ? '0 auto' : align === 'right' ? '0 0 0 auto' : '0'};">
                   <tr>
                     <td align="center" bgcolor="#2E3E6C" style="background-color:#2E3E6C;border-radius:12px;padding:14px 28px;">
-                      <a href="${escapeAttr(node.url || '#')}" target="_blank" rel="noopener noreferrer" class="nl-font" style="color:#FFFFFF;font-family:'Inter',Verdana,sans-serif;font-size:16px;font-weight:bold;line-height:120%;text-decoration:none;display:inline-block;letter-spacing:0.2px;">${escapeHtml(node.label)}</a>
+                      <a href="${escapeAttr(replacePersonalization(node.url || '#'))}" target="_blank" rel="noopener noreferrer" class="nl-font" style="color:#FFFFFF;font-family:'Inter',Verdana,sans-serif;font-size:16px;font-weight:bold;line-height:120%;text-decoration:none;display:inline-block;letter-spacing:0.2px;">${escapeHtml(replacePersonalization(node.label))}</a>
                     </td>
                   </tr>
                 </table>
@@ -445,7 +463,7 @@ ${items}
         return `            <!-- URL / LINK -->
             <tr>
               <td align="${align}" style="padding:4px 0;text-align:${align};">
-                <a href="${escapeAttr(targetUrl)}" target="_blank" rel="noopener noreferrer" class="nl-font" style="font-family:'Inter',Verdana,sans-serif;font-size:16px;font-weight:bold;line-height:150%;color:#2E3E6C;text-decoration:underline;word-break:break-all;">${escapeHtml(replacePersonalization(displayLabel))}</a>
+                <a href="${escapeAttr(replacePersonalization(targetUrl))}" target="_blank" rel="noopener noreferrer" class="nl-font" style="font-family:'Inter',Verdana,sans-serif;font-size:16px;font-weight:bold;line-height:150%;color:#2E3E6C;text-decoration:underline;word-break:break-all;">${escapeHtml(replacePersonalization(displayLabel))}</a>
               </td>
             </tr>`;
       }
@@ -494,7 +512,7 @@ ${items}
   <meta name="format-detection" content="telephone=no,address=no,email=no,date=no,url=no" />
   <meta name="color-scheme" content="light" />
   <meta name="supported-color-schemes" content="light" />
-  <title>${escapeHtml(meta.subject)}</title>
+  <title>${escapeHtml(replacePersonalization(meta.subject))}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet" />
@@ -697,7 +715,7 @@ ${items}
 <body class="body" bgcolor="#F6F6F8" style="margin:0;padding:0;width:100%;min-width:100%;background-color:#F6F6F8;font-family:'Inter',Verdana,sans-serif;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-align:center;">
   <!-- Preheader Text (unsichtbar im Textkörper, sichtbar in Posteingangsliste) -->
   <div style="display:none;font-size:1px;color:#F6F6F8;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">
-    ${escapeHtml(meta.preheader)}
+    ${escapeHtml(replacePersonalization(meta.preheader))}
     ${'&#847; &zwnj; &nbsp; '.repeat(20)}
   </div>
 

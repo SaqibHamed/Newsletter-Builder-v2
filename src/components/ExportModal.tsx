@@ -31,10 +31,11 @@ export const ExportModal: React.FC<ExportModalProps> = ({
 }) => {
   const [copied, setCopied] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<'code' | 'preview'>('code');
+  const [exportFormat, setExportFormat] = useState<'active_hosted' | 'it_tags' | 'sample_data'>('active_hosted');
 
   if (!isOpen) return null;
 
-  const htmlOutput = generateEmailHtml(nodes, meta, company);
+  const htmlOutput = generateEmailHtml(nodes, meta, company, { exportFormat });
   const htmlBlob = new Blob([htmlOutput], { type: 'text/html;charset=utf-8' });
   const htmlSizeKb = (htmlBlob.size / 1024).toFixed(1);
   const lineCount = htmlOutput.split('\n').length;
@@ -54,7 +55,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
       .toLowerCase()
       .replace(/[^a-z0-9]/g, '-')
       .slice(0, 30);
-    link.download = `newsletter-${sanitizedSubject || 'export'}.html`;
+    link.download = `newsletter-${sanitizedSubject || 'export'}-${exportFormat}.html`;
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -92,6 +93,63 @@ export const ExportModal: React.FC<ExportModalProps> = ({
           >
             <X className="w-4 h-4" />
           </button>
+        </div>
+
+        {/* Format Selector Bar */}
+        <div className="px-5 py-2.5 bg-amber-50/70 border-b border-amber-200/80 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-[11px] font-bold text-amber-950">Tag-Format:</span>
+            <div className="inline-flex rounded-lg border border-amber-300 bg-white p-0.5 shadow-2xs">
+              <button
+                type="button"
+                onClick={() => setExportFormat('active_hosted')}
+                className={`px-2.5 py-1 text-[11px] font-bold rounded-md transition-all flex items-center gap-1.5 ${
+                  exportFormat === 'active_hosted'
+                    ? 'bg-amber-900 text-white shadow-2xs'
+                    : 'text-amber-900 hover:bg-amber-50'
+                }`}
+              >
+                <span>%TAG% (Active Hosted / ActiveCampaign)</span>
+                <span className="text-[9px] bg-amber-700/80 text-amber-100 px-1 py-0.2 rounded font-normal">
+                  Standard
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setExportFormat('it_tags')}
+                className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-all ${
+                  exportFormat === 'it_tags'
+                    ? 'bg-amber-900 text-white font-bold shadow-2xs'
+                    : 'text-amber-900 hover:bg-amber-50'
+                }`}
+              >
+                [data.xxx] (IT-Schnittstelle)
+              </button>
+              <button
+                type="button"
+                onClick={() => setExportFormat('sample_data')}
+                className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-all ${
+                  exportFormat === 'sample_data'
+                    ? 'bg-amber-900 text-white font-bold shadow-2xs'
+                    : 'text-amber-900 hover:bg-amber-50'
+                }`}
+              >
+                Musterdaten (Volltext)
+              </button>
+            </div>
+          </div>
+
+          <div className="text-[11px] text-amber-900 font-medium hidden md:block">
+            {exportFormat === 'active_hosted' && (
+              <span>✨ Wandelt alle [data.xxx]-Tags in %CAR_PRICE%, %RENEW_URL% etc. um</span>
+            )}
+            {exportFormat === 'it_tags' && (
+              <span>🛠️ Behält die [data.xxx]-Brackets für interne IT-Payloads bei</span>
+            )}
+            {exportFormat === 'sample_data' && (
+              <span>👀 Beispieldaten eingesetzt für Testsendungen und Abnahme</span>
+            )}
+          </div>
         </div>
 
         {/* Info & Metrics Bar */}

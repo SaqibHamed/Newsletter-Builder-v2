@@ -110,6 +110,7 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
   const [copiedTag, setCopiedTag] = useState<string | null>(null);
   const [tagCategoryFilter, setTagCategoryFilter] = useState<string>('Alle');
   const [tagSearchQuery, setTagSearchQuery] = useState<string>('');
+  const [tagInsertFormat, setTagInsertFormat] = useState<'active_hosted' | 'it'>('active_hosted');
 
   const handleInsertTag = (tag: string, targetNodeId?: string) => {
     const targetId = targetNodeId || selectedNodeId;
@@ -685,7 +686,7 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
                 ? 'bg-amber-600 text-white border-amber-600 font-semibold'
                 : 'bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-100'
             }`}
-            title="Personalisierungs-Tags (%SALUTATION%, %LASTNAME%, %LINK_TO_WEBSITE%) anzeigen und einfügen"
+            title="Offizielle IT System-Tags ([data.renew_url], [data.first_name], [data.car.price] etc.) anzeigen und einfügen"
           >
             <Tag className="w-3 h-3" />
             <span>Tags</span>
@@ -710,7 +711,7 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
             value={meta.subject}
             onChange={(e) => onUpdateMeta({ ...meta, subject: e.target.value })}
             className="w-full px-2.5 py-1.5 bg-zinc-50 hover:bg-white focus:bg-white border border-zinc-300 rounded-lg text-xs font-semibold text-zinc-900 focus:outline-none focus:ring-1 focus:ring-blue-900 focus:border-blue-900 transition-colors"
-            placeholder="Betreffzeile (z. B. Neue Anfrage zu Ihrem Inserat: [%MAKE%] [%MODEL%])..."
+            placeholder="Betreffzeile (z. B. Neue Anfrage zu Ihrem Inserat: [data.make] [data.model], [data.car.price])..."
           />
         </div>
         <div>
@@ -733,142 +734,255 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
         </div>
       </div>
 
-      {/* System-Tags Drawer (7 Kategorien, 39 CRM-Tags) */}
-      {showSystemTagsDrawer && (
-        <div className="p-2.5 bg-amber-50/90 border-b border-amber-200 space-y-2 text-xs shrink-0 animate-fadeIn">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5 text-amber-950 font-semibold text-[11px]">
-              <Tag className="w-3.5 h-3.5 text-amber-700" />
-              <span>CRM Personalisierungs-Tags</span>
-              <span className="text-[10px] bg-amber-200/80 text-amber-900 px-1.5 py-0.2 rounded-full font-mono">
-                {SYSTEM_TAGS_LIST.length} Tags
-              </span>
-            </div>
-            {copiedTag && (
-              <span className="text-[10px] font-semibold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded border border-emerald-300 animate-fadeIn">
-                Kopiert: {copiedTag}
-              </span>
-            )}
-          </div>
+      {/* System-Tags Drawer (IT-Dossier data.xxx Standard, Definierte vs. Nicht definierte Tags) */}
+      {showSystemTagsDrawer && (() => {
+        const undefinedCount = SYSTEM_TAGS_LIST.filter((t) => !t.isDefined).length;
+        const definedCount = SYSTEM_TAGS_LIST.filter((t) => t.isDefined).length;
 
-          {/* Search & Categories Bar */}
-          <div className="space-y-1.5">
-            {/* Search Input */}
-            <div className="relative">
-              <Search className="w-3.5 h-3.5 text-amber-700/60 absolute left-2 top-2 pointer-events-none" />
-              <input
-                type="text"
-                value={tagSearchQuery}
-                onChange={(e) => setTagSearchQuery(e.target.value)}
-                placeholder="Tag oder Feld suchen (z. B. %PRICE%, Vorname, Händler)..."
-                className="w-full pl-7 pr-6 py-1 bg-white border border-amber-200 rounded text-[11px] text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-amber-500"
-              />
-              {tagSearchQuery && (
+        return (
+          <div className="p-2.5 bg-amber-50/90 border-b border-amber-200 space-y-2 text-xs shrink-0 animate-fadeIn">
+            <div className="flex items-center justify-between flex-wrap gap-1.5">
+              <div className="flex items-center gap-1.5 text-amber-950 font-semibold text-[11px] flex-wrap">
+                <Tag className="w-3.5 h-3.5 text-amber-700" />
+                <span>autolina System-Tags</span>
+                <span className="text-[10px] bg-amber-200/80 text-amber-900 px-1.5 py-0.2 rounded-full font-mono">
+                  {SYSTEM_TAGS_LIST.length} Tags
+                </span>
+                <span className="text-[10px] bg-emerald-100 text-emerald-900 border border-emerald-300 px-1.5 py-0.2 rounded-full font-semibold">
+                  {definedCount} Definiert
+                </span>
+                <span className="text-[10px] bg-red-100 text-red-900 border border-red-300 px-1.5 py-0.2 rounded-full font-bold flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-red-600 animate-pulse"></span>
+                  {undefinedCount} Nicht definiert
+                </span>
+              </div>
+
+              {/* Tag Format Switcher for insertion */}
+              <div className="flex items-center gap-1.5">
+                <div className="inline-flex rounded-md border border-amber-300 bg-white p-0.5 shadow-2xs text-[10px]">
+                  <span className="text-[10px] text-amber-900 font-semibold px-1.5 py-0.5">Einfügen:</span>
+                  <button
+                    type="button"
+                    onClick={() => setTagInsertFormat('active_hosted')}
+                    className={`px-1.5 py-0.5 rounded font-bold transition-colors ${
+                      tagInsertFormat === 'active_hosted'
+                        ? 'bg-amber-900 text-white shadow-2xs'
+                        : 'text-amber-800 hover:bg-amber-50'
+                    }`}
+                    title="Klick fügt ActiveCampaign %TAG% ein (z. B. %CAR_PRICE%)"
+                  >
+                    %TAG% (Active Hosted)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTagInsertFormat('it')}
+                    className={`px-1.5 py-0.5 rounded font-bold transition-colors ${
+                      tagInsertFormat === 'it'
+                        ? 'bg-amber-900 text-white shadow-2xs'
+                        : 'text-amber-800 hover:bg-amber-50'
+                    }`}
+                    title="Klick fügt IT-Tag [data.xxx] ein (z. B. [data.car.price])"
+                  >
+                    [data.xxx] (IT)
+                  </button>
+                </div>
+
+                {copiedTag && (
+                  <span className="text-[10px] font-semibold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded border border-emerald-300 animate-fadeIn">
+                    Kopiert: {copiedTag}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* Search & Categories Bar */}
+            <div className="space-y-1.5">
+              {/* Search Input */}
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-amber-700/60 absolute left-2 top-2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={tagSearchQuery}
+                  onChange={(e) => setTagSearchQuery(e.target.value)}
+                  placeholder="Tag suchen (z. B. %CAR_PRICE%, [data.renew_url], Treibstoff, Nicht definiert)..."
+                  className="w-full pl-7 pr-6 py-1 bg-white border border-amber-200 rounded text-[11px] text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                />
+                {tagSearchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setTagSearchQuery('')}
+                    className="absolute right-1.5 top-1.5 text-zinc-400 hover:text-zinc-700 text-[10px] font-bold"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+
+              {/* Status & Category Filter Pills */}
+              <div className="flex items-center gap-1 overflow-x-auto pb-0.5 scrollbar-thin">
                 <button
                   type="button"
-                  onClick={() => setTagSearchQuery('')}
-                  className="absolute right-1.5 top-1.5 text-zinc-400 hover:text-zinc-700 text-[10px] font-bold"
+                  onClick={() => setTagCategoryFilter('Alle')}
+                  className={`px-2 py-0.5 rounded text-[10px] font-medium whitespace-nowrap transition-colors ${
+                    tagCategoryFilter === 'Alle'
+                      ? 'bg-amber-800 text-white font-bold'
+                      : 'bg-white text-amber-900 border border-amber-200 hover:bg-amber-100'
+                  }`}
                 >
-                  ✕
+                  Alle ({SYSTEM_TAGS_LIST.length})
                 </button>
-              )}
+
+                {/* Filter für Nicht definierte Tags (ROT) */}
+                <button
+                  type="button"
+                  onClick={() => setTagCategoryFilter('Nicht definiert')}
+                  className={`px-2 py-0.5 rounded text-[10px] font-bold whitespace-nowrap transition-colors flex items-center gap-1 ${
+                    tagCategoryFilter === 'Nicht definiert'
+                      ? 'bg-red-700 text-white ring-1 ring-red-800'
+                      : 'bg-red-50 text-red-800 border border-red-300 hover:bg-red-100'
+                  }`}
+                  title="Zeigt nur die Tags an, die im Backend nicht definiert sind"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-red-600"></span>
+                  Nicht definiert ({undefinedCount})
+                </button>
+
+                {/* Filter für Definierte Tags */}
+                <button
+                  type="button"
+                  onClick={() => setTagCategoryFilter('Definiert')}
+                  className={`px-2 py-0.5 rounded text-[10px] font-medium whitespace-nowrap transition-colors ${
+                    tagCategoryFilter === 'Definiert'
+                      ? 'bg-emerald-700 text-white font-bold'
+                      : 'bg-emerald-50 text-emerald-900 border border-emerald-300 hover:bg-emerald-100'
+                  }`}
+                >
+                  Definiert ({definedCount})
+                </button>
+
+                <div className="h-3 w-px bg-amber-300/60 mx-0.5 shrink-0" />
+
+                {SYSTEM_TAG_CATEGORIES.filter((c) => c !== 'Nicht definiert').map((cat) => {
+                  const count = SYSTEM_TAGS_LIST.filter((t) => t.category === cat).length;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setTagCategoryFilter(cat)}
+                      className={`px-1.5 py-0.5 rounded text-[10px] font-medium whitespace-nowrap transition-colors ${
+                        tagCategoryFilter === cat
+                          ? 'bg-amber-800 text-white font-bold'
+                          : 'bg-white text-amber-900 border border-amber-200 hover:bg-amber-100'
+                      }`}
+                    >
+                      {cat} ({count})
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            {/* Category Filter Pills */}
-            <div className="flex items-center gap-1 overflow-x-auto pb-0.5 scrollbar-thin">
-              <button
-                type="button"
-                onClick={() => setTagCategoryFilter('Alle')}
-                className={`px-2 py-0.5 rounded text-[10px] font-medium whitespace-nowrap transition-colors ${
-                  tagCategoryFilter === 'Alle'
-                    ? 'bg-amber-700 text-white font-bold'
-                    : 'bg-white text-amber-900 border border-amber-200 hover:bg-amber-100'
-                }`}
-              >
-                Alle ({SYSTEM_TAGS_LIST.length})
-              </button>
-              {SYSTEM_TAG_CATEGORIES.map((cat) => {
-                const count = SYSTEM_TAGS_LIST.filter((t) => t.category === cat).length;
-                let shortLabel: string = cat;
-                if (cat === 'Allgemeine Details') shortLabel = 'Allgemein';
-                else if (cat === 'Vehicle information') shortLabel = 'Fahrzeug';
-                else if (cat === 'Dealership information') shortLabel = 'Händler';
-                else if (cat === 'Transactional information') shortLabel = 'Transaktion';
-                else if (cat === 'Subscription') shortLabel = 'Abo';
+            {/* Tags List */}
+            <div className="flex flex-wrap gap-1 max-h-48 overflow-y-auto pt-0.5 pr-0.5">
+              {SYSTEM_TAGS_LIST.filter((item) => {
+                const matchesCat =
+                  tagCategoryFilter === 'Alle' ||
+                  (tagCategoryFilter === 'Nicht definiert' && !item.isDefined) ||
+                  (tagCategoryFilter === 'Definiert' && item.isDefined) ||
+                  item.category === tagCategoryFilter;
+
+                const q = tagSearchQuery.toLowerCase();
+                const matchesQuery =
+                  !tagSearchQuery ||
+                  item.tag.toLowerCase().includes(q) ||
+                  (item.activeHostedTag && item.activeHostedTag.toLowerCase().includes(q)) ||
+                  item.field.toLowerCase().includes(q) ||
+                  item.label.toLowerCase().includes(q) ||
+                  item.category.toLowerCase().includes(q) ||
+                  (item.dbName && item.dbName.toLowerCase().includes(q)) ||
+                  (item.parameter && item.parameter.toLowerCase().includes(q)) ||
+                  (!item.isDefined && 'nicht definiert'.includes(q));
+
+                return matchesCat && matchesQuery;
+              }).map((item) => {
+                let badgeStyle = "bg-white hover:bg-amber-100 border-amber-300 text-amber-950";
+
+                if (!item.isDefined) {
+                  // Nicht definierte Tags: PROMINENT IN ROT
+                  badgeStyle = "bg-red-50 hover:bg-red-100 border-red-300 text-red-900 font-bold ring-1 ring-red-200";
+                } else {
+                  switch (item.category) {
+                    case 'Kontaktdaten':
+                      badgeStyle = "bg-sky-50 hover:bg-sky-100 border-sky-300 text-sky-950 font-semibold";
+                      break;
+                    case 'Fahrzeugdaten':
+                      badgeStyle = "bg-teal-50 hover:bg-teal-100 border-teal-300 text-teal-950 font-bold";
+                      break;
+                    case 'Inserate & Pakete':
+                      badgeStyle = "bg-emerald-50 hover:bg-emerald-100 border-emerald-300 text-emerald-950 font-semibold";
+                      break;
+                    case 'Händlerdaten':
+                      badgeStyle = "bg-orange-50 hover:bg-orange-100 border-orange-300 text-orange-950 font-bold";
+                      break;
+                    case 'Anfragen & Support':
+                      badgeStyle = "bg-cyan-50 hover:bg-cyan-100 border-cyan-300 text-cyan-950 font-semibold";
+                      break;
+                    case 'Account & Registrierung':
+                      badgeStyle = "bg-violet-50 hover:bg-violet-100 border-violet-300 text-violet-950 font-semibold";
+                      break;
+                    case 'Allgemeine Daten':
+                      badgeStyle = "bg-slate-50 hover:bg-slate-100 border-slate-300 text-slate-950 font-semibold";
+                      break;
+                    default:
+                      badgeStyle = "bg-zinc-50 hover:bg-zinc-100 border-zinc-300 text-zinc-950 font-semibold";
+                      break;
+                  }
+                }
+
+                const tagToInsert = tagInsertFormat === 'active_hosted' ? item.activeHostedTag : item.tag;
+
+                const tooltipTitle = [
+                  !item.isDefined ? '⚠️ NICHT IM BACKEND DEFINIERT' : '✅ DEFINIERT IM BACKEND',
+                  `ActiveCampaign Tag: ${item.activeHostedTag}`,
+                  `IT Schnittstelle: ${item.tag}`,
+                  `Kategorie: ${item.category}`,
+                  `Feld: ${item.field}`,
+                  item.dbName ? `DB: ${item.dbName}` : null,
+                  `Parameter: ${item.parameter || 'Not defined in Autolina Emails Types'}`,
+                  `Beispielwert: "${item.example}"`,
+                  `Klick fügt ein: ${tagToInsert}`,
+                ].filter(Boolean).join('\n');
 
                 return (
                   <button
-                    key={cat}
+                    key={item.tag + item.activeHostedTag}
                     type="button"
-                    onClick={() => setTagCategoryFilter(cat)}
-                    className={`px-1.5 py-0.5 rounded text-[10px] font-medium whitespace-nowrap transition-colors ${
-                      tagCategoryFilter === cat
-                        ? 'bg-amber-700 text-white font-bold'
-                        : 'bg-white text-amber-900 border border-amber-200 hover:bg-amber-100'
-                    }`}
+                    onClick={() => handleInsertTag(tagToInsert)}
+                    className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border font-mono text-[11px] transition-all shadow-2xs hover:shadow-xs active:scale-95 ${badgeStyle}`}
+                    title={tooltipTitle}
                   >
-                    {shortLabel} ({count})
+                    {!item.isDefined && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-red-600 shrink-0" title="Nicht definiert" />
+                    )}
+                    <span>{tagInsertFormat === 'active_hosted' ? item.activeHostedTag : item.tag}</span>
+                    <span className="text-[9px] font-sans font-normal opacity-85 border-l border-current/25 pl-1">
+                      {tagInsertFormat === 'active_hosted' ? item.field : item.label}
+                    </span>
+                    <span className="text-[8px] font-mono opacity-50 ml-0.5">
+                      {tagInsertFormat === 'active_hosted' ? item.tag : item.activeHostedTag}
+                    </span>
+                    {!item.isDefined && (
+                      <span className="text-[8px] bg-red-200/90 text-red-900 px-1 py-0.2 rounded font-sans font-bold tracking-tight uppercase">
+                        Nicht def.
+                      </span>
+                    )}
                   </button>
                 );
               })}
             </div>
           </div>
-
-          {/* Tags List */}
-          <div className="flex flex-wrap gap-1 max-h-48 overflow-y-auto pt-0.5 pr-0.5">
-            {SYSTEM_TAGS_LIST.filter((item) => {
-              const matchesCat = tagCategoryFilter === 'Alle' || item.category === tagCategoryFilter;
-              const matchesQuery =
-                !tagSearchQuery ||
-                item.tag.toLowerCase().includes(tagSearchQuery.toLowerCase()) ||
-                item.field.toLowerCase().includes(tagSearchQuery.toLowerCase()) ||
-                item.label.toLowerCase().includes(tagSearchQuery.toLowerCase()) ||
-                item.category.toLowerCase().includes(tagSearchQuery.toLowerCase());
-              return matchesCat && matchesQuery;
-            }).map((item) => {
-              let badgeStyle = "bg-white hover:bg-amber-100 border-amber-300 text-amber-950";
-              switch (item.category) {
-                case 'Allgemeine Details':
-                  badgeStyle = "bg-sky-50 hover:bg-sky-100 border-sky-300 text-sky-950 font-semibold";
-                  break;
-                case 'Address':
-                  badgeStyle = "bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-950 font-semibold";
-                  break;
-                case 'Engagement':
-                  badgeStyle = "bg-purple-50 hover:bg-purple-100 border-purple-300 text-purple-950 font-semibold";
-                  break;
-                case 'Vehicle information':
-                  badgeStyle = "bg-teal-50 hover:bg-teal-100 border-teal-300 text-teal-950 font-bold";
-                  break;
-                case 'Subscription':
-                  badgeStyle = "bg-emerald-50 hover:bg-emerald-100 border-emerald-300 text-emerald-950 font-semibold";
-                  break;
-                case 'Dealership information':
-                  badgeStyle = "bg-orange-50 hover:bg-orange-100 border-orange-300 text-orange-950 font-bold";
-                  break;
-                case 'Transactional information':
-                  badgeStyle = "bg-cyan-50 hover:bg-cyan-100 border-cyan-300 text-cyan-950 font-semibold";
-                  break;
-              }
-
-              return (
-                <button
-                  key={item.tag}
-                  type="button"
-                  onClick={() => handleInsertTag(item.tag)}
-                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border font-mono text-[11px] transition-all shadow-2xs hover:shadow-xs active:scale-95 ${badgeStyle}`}
-                  title={`${item.category}: ${item.description}\nBeispielwert: "${item.example}"\n(Klicken zum Einfügen & Kopieren)`}
-                >
-                  <span>{item.tag}</span>
-                  <span className="text-[9px] font-sans font-normal opacity-75 border-l border-current/25 pl-1">
-                    {item.label}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* Sequence of Nodes (Scrollable list with inline accordion editor) */}
       <div
@@ -1126,14 +1240,14 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
                       <div className="flex items-center gap-1 text-[10px] flex-wrap">
                         <span className="text-zinc-400 font-medium">Quick-Tags:</span>
                         {[
-                          { tag: '%SALUTATION% %LASTNAME%', label: 'Anrede + Nachname', style: 'bg-zinc-100 text-zinc-900 border-zinc-300 font-bold' },
-                          { tag: '%FIRSTNAME%', label: 'Vorname', style: 'bg-sky-50 text-sky-900 border-sky-200' },
-                          { tag: '%LASTNAME%', label: 'Nachname', style: 'bg-sky-50 text-sky-900 border-sky-200' },
-                          { tag: '%EMAIL%', label: 'E-Mail', style: 'bg-purple-50 text-purple-900 border-purple-200' },
-                          { tag: '%MAKE% %MODEL%', label: 'Fahrzeug', style: 'bg-teal-50 text-teal-900 border-teal-200' },
-                          { tag: '%PRICE%', label: 'Preis', style: 'bg-teal-50 text-teal-900 border-teal-200' },
-                          { tag: '%DEALERSHIP_NAME%', label: 'Händler', style: 'bg-orange-50 text-orange-900 border-orange-200' },
-                          { tag: '%LINK_TO_VEHICLE%', label: 'Link', style: 'bg-blue-50 text-blue-900 border-blue-200' },
+                          { tag: '[data.recipient_title] [data.recipient_name]', label: 'Anrede + Nachname', style: 'bg-zinc-100 text-zinc-900 border-zinc-300 font-bold' },
+                          { tag: '[data.first_name]', label: 'Vorname', style: 'bg-sky-50 text-sky-900 border-sky-200' },
+                          { tag: '[data.recipient_name]', label: 'Nachname', style: 'bg-sky-50 text-sky-900 border-sky-200' },
+                          { tag: '[data.email]', label: 'E-Mail', style: 'bg-purple-50 text-purple-900 border-purple-200' },
+                          { tag: '[data.make] [data.model]', label: 'Fahrzeug', style: 'bg-teal-50 text-teal-900 border-teal-200' },
+                          { tag: '[data.car.price]', label: 'Preis', style: 'bg-teal-50 text-teal-900 border-teal-200' },
+                          { tag: '[data.recipient_dealer.company_name]', label: 'Händler', style: 'bg-orange-50 text-orange-900 border-orange-200' },
+                          { tag: '[data.car.car_url]', label: 'Link', style: 'bg-blue-50 text-blue-900 border-blue-200' },
                         ].map((q) => (
                           <button
                             key={q.tag}
@@ -1152,7 +1266,7 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
                         value={node.text}
                         onChange={(e) => onUpdateNode({ ...node, text: e.target.value })}
                         className="w-full px-2.5 py-1.5 border border-zinc-200 rounded-lg text-xs focus:ring-1 focus:ring-zinc-900 focus:outline-none font-semibold text-zinc-900"
-                        placeholder="Unterüberschrift eingeben (z.B. Guten Tag %SALUTATION% %LASTNAME%)..."
+                        placeholder="Unterüberschrift eingeben (z.B. Guten Tag data.recipient_title data.recipient_name)..."
                       />
                     </div>
                   )}
@@ -1189,10 +1303,10 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
                       <div className="flex items-center gap-1 text-[10px] flex-wrap">
                         <span className="text-zinc-400 font-medium">Quick-Tags:</span>
                         {[
-                          { tag: '%SALUTATION% %LASTNAME%', label: 'Anrede + Nachname', style: 'bg-zinc-100 text-zinc-900 border-zinc-300 font-bold' },
-                          { tag: '%MAKE% %MODEL%', label: 'Fahrzeug', style: 'bg-teal-50 text-teal-900 border-teal-200' },
-                          { tag: '%PRICE%', label: 'Preis', style: 'bg-teal-50 text-teal-900 border-teal-200' },
-                          { tag: '%LINK_TO_VEHICLE%', label: 'Link', style: 'bg-blue-50 text-blue-900 border-blue-200' },
+                          { tag: '[data.recipient_title] [data.recipient_name]', label: 'Anrede + Nachname', style: 'bg-zinc-100 text-zinc-900 border-zinc-300 font-bold' },
+                          { tag: '[data.make] [data.model]', label: 'Fahrzeug', style: 'bg-teal-50 text-teal-900 border-teal-200' },
+                          { tag: '[data.car.price]', label: 'Preis', style: 'bg-teal-50 text-teal-900 border-teal-200' },
+                          { tag: '[data.car.car_url]', label: 'Link', style: 'bg-blue-50 text-blue-900 border-blue-200' },
                         ].map((q) => (
                           <button
                             key={q.tag}
@@ -1266,17 +1380,32 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
                       {/* Quick Tag Insertion Chips */}
                       <div className="flex items-center gap-1 text-[10px] flex-wrap">
                         <span className="text-zinc-400 font-medium">Quick-Tags:</span>
-                        {[
-                          { tag: '%SALUTATION% %LASTNAME%', label: 'Anrede + Nachname', style: 'bg-zinc-100 text-zinc-900 border-zinc-300 font-bold' },
-                          { tag: '%FIRSTNAME%', label: 'Vorname', style: 'bg-sky-50 text-sky-900 border-sky-200' },
-                          { tag: '%LASTNAME%', label: 'Nachname', style: 'bg-sky-50 text-sky-900 border-sky-200' },
-                          { tag: '%EMAIL%', label: 'E-Mail', style: 'bg-purple-50 text-purple-900 border-purple-200' },
-                          { tag: '%MAKE% %MODEL%', label: 'Fahrzeug', style: 'bg-teal-50 text-teal-900 border-teal-200' },
-                          { tag: '%PRICE%', label: 'Preis', style: 'bg-teal-50 text-teal-900 border-teal-200' },
-                          { tag: '%DEALERSHIP_NAME%', label: 'Händler', style: 'bg-orange-50 text-orange-900 border-orange-200' },
-                          { tag: '%DATE_FOR_TEST_DRIVE%', label: 'Probefahrt-Termin', style: 'bg-cyan-50 text-cyan-900 border-cyan-200' },
-                          { tag: '%LINK_TO_VEHICLE%', label: 'Link', style: 'bg-blue-50 text-blue-900 border-blue-200' },
-                        ].map((q) => (
+                        {(tagInsertFormat === 'active_hosted'
+                          ? [
+                              { tag: '%CONTACT_SALUTATION% %CONTACT_LAST_NAME%', label: 'Anrede + Nachname', style: 'bg-zinc-100 text-zinc-900 border-zinc-300 font-bold' },
+                              { tag: '%CONTACT_FIRST_NAME%', label: 'Vorname', style: 'bg-sky-50 text-sky-900 border-sky-200' },
+                              { tag: '%CONTACT_LAST_NAME%', label: 'Nachname', style: 'bg-sky-50 text-sky-900 border-sky-200' },
+                              { tag: '%CONTACT_EMAIL%', label: 'E-Mail', style: 'bg-purple-50 text-purple-900 border-purple-200' },
+                              { tag: '%CAR_MAKE% %CAR_MODEL%', label: 'Fahrzeug', style: 'bg-teal-50 text-teal-900 border-teal-200' },
+                              { tag: '%CAR_PRICE%', label: 'Preis', style: 'bg-teal-50 text-teal-900 border-teal-200' },
+                              { tag: '%DEALER_COMPANY_NAME%', label: 'Händler', style: 'bg-orange-50 text-orange-900 border-orange-200' },
+                              { tag: '%TEST_DRIVE_DATE%', label: 'Probefahrt-Termin', style: 'bg-cyan-50 text-cyan-900 border-cyan-200' },
+                              { tag: '%CAR_URL%', label: 'Link', style: 'bg-blue-50 text-blue-900 border-blue-200' },
+                              { tag: '%RENEW_URL%', label: 'Renew', style: 'bg-violet-50 text-violet-900 border-violet-200 font-bold' },
+                            ]
+                          : [
+                              { tag: '[data.recipient_title] [data.recipient_name]', label: 'Anrede + Nachname', style: 'bg-zinc-100 text-zinc-900 border-zinc-300 font-bold' },
+                              { tag: '[data.first_name]', label: 'Vorname', style: 'bg-sky-50 text-sky-900 border-sky-200' },
+                              { tag: '[data.recipient_name]', label: 'Nachname', style: 'bg-sky-50 text-sky-900 border-sky-200' },
+                              { tag: '[data.email]', label: 'E-Mail', style: 'bg-purple-50 text-purple-900 border-purple-200' },
+                              { tag: '[data.make] [data.model]', label: 'Fahrzeug', style: 'bg-teal-50 text-teal-900 border-teal-200' },
+                              { tag: '[data.car.price]', label: 'Preis', style: 'bg-teal-50 text-teal-900 border-teal-200' },
+                              { tag: '[data.recipient_dealer.company_name]', label: 'Händler', style: 'bg-orange-50 text-orange-900 border-orange-200' },
+                              { tag: '[data.test_drive_date]', label: 'Probefahrt-Termin', style: 'bg-cyan-50 text-cyan-900 border-cyan-200' },
+                              { tag: '[data.car.car_url]', label: 'Link', style: 'bg-blue-50 text-blue-900 border-blue-200' },
+                              { tag: '[data.renew_url]', label: 'Renew', style: 'bg-violet-50 text-violet-900 border-violet-200 font-bold' },
+                            ]
+                        ).map((q) => (
                           <button
                             key={q.tag}
                             type="button"
@@ -1310,19 +1439,19 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
                           <div className="flex items-center gap-1">
                             <button
                               type="button"
-                              onClick={() => onUpdateNode({ ...node, imageUrl: '%IMAGE_OF_LISTING%' })}
+                              onClick={() => onUpdateNode({ ...node, imageUrl: tagInsertFormat === 'active_hosted' ? '%CAR_IMAGE_URL%' : '[data.car.image_url]' })}
                               className="px-1.5 py-0.5 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-950 border border-indigo-200 font-mono text-[10px] font-semibold transition-colors"
-                              title="%IMAGE_OF_LISTING% einsetzen"
+                              title="Fahrzeugbild einsetzen"
                             >
-                              + %IMAGE_OF_LISTING%
+                              + {tagInsertFormat === 'active_hosted' ? '%CAR_IMAGE_URL%' : '[data.car.image_url]'}
                             </button>
                             <button
                               type="button"
-                              onClick={() => onUpdateNode({ ...node, imageUrl: '%IMAGE%' })}
+                              onClick={() => onUpdateNode({ ...node, imageUrl: tagInsertFormat === 'active_hosted' ? '%IMAGE_URL%' : '[data.image_url]' })}
                               className="px-1.5 py-0.5 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-950 border border-indigo-200 font-mono text-[10px] font-semibold transition-colors"
-                              title="%IMAGE% einsetzen"
+                              title="Bild/Grafik-Tag einsetzen"
                             >
-                              + %IMAGE%
+                              + {tagInsertFormat === 'active_hosted' ? '%IMAGE_URL%' : '[data.image_url]'}
                             </button>
                           </div>
                         </div>
@@ -1331,7 +1460,7 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
                           value={node.imageUrl}
                           onChange={(e) => onUpdateNode({ ...node, imageUrl: e.target.value })}
                           className="w-full px-2.5 py-1.5 border border-zinc-200 rounded-lg text-xs focus:ring-1 focus:ring-zinc-900 focus:outline-none font-mono"
-                          placeholder="https://... oder %IMAGE% / %IMAGE_OF_LISTING%"
+                          placeholder="https://... oder data.car.image_url / data.image_url"
                         />
                       </div>
 
@@ -1548,19 +1677,19 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
                           <div className="flex items-center gap-1">
                             <button
                               type="button"
-                              onClick={() => onUpdateNode({ ...node, imageUrl: '%IMAGE_OF_LISTING%' })}
+                              onClick={() => onUpdateNode({ ...node, imageUrl: tagInsertFormat === 'active_hosted' ? '%CAR_IMAGE_URL%' : '[data.car.image_url]' })}
                               className="px-1.5 py-0.5 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-950 border border-indigo-200 font-mono text-[10px] font-semibold transition-colors"
-                              title="%IMAGE_OF_LISTING% einsetzen"
+                              title="Fahrzeugbild einsetzen"
                             >
-                              + %IMAGE_OF_LISTING%
+                              + {tagInsertFormat === 'active_hosted' ? '%CAR_IMAGE_URL%' : '[data.car.image_url]'}
                             </button>
                             <button
                               type="button"
-                              onClick={() => onUpdateNode({ ...node, imageUrl: '%IMAGE%' })}
+                              onClick={() => onUpdateNode({ ...node, imageUrl: tagInsertFormat === 'active_hosted' ? '%IMAGE_URL%' : '[data.image_url]' })}
                               className="px-1.5 py-0.5 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-950 border border-indigo-200 font-mono text-[10px] font-semibold transition-colors"
-                              title="%IMAGE% einsetzen"
+                              title="Bild/Grafik-Tag einsetzen"
                             >
-                              + %IMAGE%
+                              + {tagInsertFormat === 'active_hosted' ? '%IMAGE_URL%' : '[data.image_url]'}
                             </button>
                           </div>
                         </div>
@@ -1569,7 +1698,7 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
                           value={node.imageUrl}
                           onChange={(e) => onUpdateNode({ ...node, imageUrl: e.target.value })}
                           className="w-full px-2.5 py-1 border border-zinc-200 rounded-lg text-xs focus:ring-1 focus:ring-zinc-900 focus:outline-none"
-                          placeholder="https://... oder %IMAGE_OF_LISTING% / %IMAGE%"
+                          placeholder="https://... oder data.car.image_url / data.image_url"
                         />
                       </div>
 
@@ -1610,19 +1739,27 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
                         <span className="text-zinc-400">System-Tags:</span>
                         <button
                           type="button"
-                          onClick={() => onUpdateNode({ ...node, url: '%LINK_TO_WEBSITE%' })}
+                          onClick={() => onUpdateNode({ ...node, url: tagInsertFormat === 'active_hosted' ? '%CAR_URL%' : '[data.car.car_url]' })}
                           className="px-1.5 py-0.5 rounded bg-blue-50 hover:bg-blue-100 text-[#1B3C71] border border-blue-200 font-mono text-[10px] font-semibold transition-colors"
-                          title="Ziel-URL auf %LINK_TO_WEBSITE% setzen"
+                          title="Ziel-URL auf Fahrzeug-Link setzen"
                         >
-                          + %LINK_TO_WEBSITE%
+                          + {tagInsertFormat === 'active_hosted' ? '%CAR_URL%' : '[data.car.car_url]'}
                         </button>
                         <button
                           type="button"
-                          onClick={() => onUpdateNode({ ...node, url: 'mailto:%EMAIL%' })}
-                          className="px-1.5 py-0.5 rounded bg-purple-50 hover:bg-purple-100 text-purple-950 border border-purple-200 font-mono text-[10px] font-semibold transition-colors"
-                          title="Ziel-URL auf mailto:%EMAIL% setzen"
+                          onClick={() => onUpdateNode({ ...node, url: tagInsertFormat === 'active_hosted' ? '%RENEW_URL%' : '[data.renew_url]' })}
+                          className="px-1.5 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-mono text-[10px] font-semibold transition-colors"
+                          title="Ziel-URL auf Verlängerungs-Link setzen"
                         >
-                          + %EMAIL%
+                          + {tagInsertFormat === 'active_hosted' ? '%RENEW_URL%' : '[data.renew_url]'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onUpdateNode({ ...node, url: tagInsertFormat === 'active_hosted' ? 'mailto:%CONTACT_EMAIL%' : 'mailto:[data.email]' })}
+                          className="px-1.5 py-0.5 rounded bg-purple-50 hover:bg-purple-100 text-purple-950 border border-purple-200 font-mono text-[10px] font-semibold transition-colors"
+                          title="Ziel-URL auf E-Mail-Kontakt setzen"
+                        >
+                          + {tagInsertFormat === 'active_hosted' ? '%CONTACT_EMAIL%' : '[data.email]'}
                         </button>
                       </div>
 
@@ -1647,7 +1784,7 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
                             value={node.url}
                             onChange={(e) => onUpdateNode({ ...node, url: e.target.value })}
                             className="w-full px-2.5 py-1.5 border border-zinc-200 rounded-lg text-xs focus:ring-1 focus:ring-zinc-900 focus:outline-none"
-                            placeholder="https://... oder %LINK_TO_WEBSITE% / mailto:%EMAIL%"
+                            placeholder="https://... oder data.car.car_url / data.renew_url / mailto:data.email"
                           />
                         </div>
                       </div>
@@ -1696,23 +1833,46 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
                             onClick={() =>
                               onUpdateNode({
                                 ...node,
-                                imageUrl: '%IMAGE_OF_LISTING%',
-                                brand: '%MAKE%',
-                                brandModel: '%MODEL%',
-                                price: '%PRICE%',
-                                date: '%FIRST_REGISTRATION%',
-                                mileage: '%MILEAGE%',
-                                power: '%POWER_HP%',
-                                transmission: '%TRANSMISSION%',
-                                fuelType: '%FUEL_TYPE%',
-                                driveTrain: '%DRIVETRAIN%',
+                                imageUrl: '%CAR_IMAGE_URL%',
+                                brand: '%CAR_MAKE%',
+                                brandModel: '%CAR_MODEL%',
+                                price: '%CAR_PRICE%',
+                                date: '%CAR_FIRST_REG_DATE%',
+                                mileage: '%CAR_MILEAGE%',
+                                power: '%CAR_HOURSE_POWER%',
+                                transmission: '%CAR_TRANSMISSION%',
+                                fuelType: '%CAR_FUEL_TYPE%',
+                                driveTrain: '%CAR_DRIVE_TRAIN%',
+                              })
+                            }
+                            className="px-2 py-1 text-[11px] font-semibold bg-amber-800 hover:bg-amber-900 text-white rounded shadow-2xs flex items-center gap-1 transition-colors"
+                            title="Setzt die offiziellen ActiveCampaign Tags (%CAR_PRICE%, %CAR_MAKE%, etc.) für den direkten Versand ein"
+                          >
+                            <Sparkles className="w-3 h-3 text-amber-200" />
+                            %TAG% (Active Hosted)
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onUpdateNode({
+                                ...node,
+                                imageUrl: '[data.car.image_url]',
+                                brand: '[data.make]',
+                                brandModel: '[data.model]',
+                                price: '[data.car.price]',
+                                date: '[data.car.first_reg_date]',
+                                mileage: '[data.car.mileage]',
+                                power: '[data.car.hourse_power]',
+                                transmission: '[data.car.transmission_type_translated]',
+                                fuelType: '[data.car.fuel_type_translated]',
+                                driveTrain: '[data.car.drive_train_translated]',
                               })
                             }
                             className="px-2 py-1 text-[11px] font-semibold bg-teal-600 hover:bg-teal-700 text-white rounded shadow-2xs flex items-center gap-1 transition-colors"
-                            title="Alle Felder auf CRM/Marketing-System-Tags (%MAKE%, %MODEL%, %PRICE%, %FIRST_REGISTRATION%, %MILEAGE%, ...) setzen"
+                            title="Setzt die autolina IT-Tags ([data.car.price], [data.make], etc.) ein"
                           >
                             <Sparkles className="w-3 h-3" />
-                            Alle System-Tags einsetzen
+                            [data.xxx] (IT)
                           </button>
                           <button
                             type="button"
@@ -1749,11 +1909,11 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
                             </label>
                             <button
                               type="button"
-                              onClick={() => onUpdateNode({ ...node, brand: '%MAKE%' })}
+                              onClick={() => onUpdateNode({ ...node, brand: tagInsertFormat === 'active_hosted' ? '%CAR_MAKE%' : '[data.make]' })}
                               className="text-[10px] text-teal-700 font-mono font-semibold hover:underline bg-teal-50 px-1 py-0.5 rounded border border-teal-200"
-                              title="%MAKE% einsetzen"
+                              title="Marken-Tag einsetzen"
                             >
-                              + %MAKE%
+                              + {tagInsertFormat === 'active_hosted' ? '%CAR_MAKE%' : '[data.make]'}
                             </button>
                           </div>
                           <input
@@ -1761,7 +1921,7 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
                             value={node.brand || ''}
                             onChange={(e) => onUpdateNode({ ...node, brand: e.target.value })}
                             className="w-full px-2.5 py-1.5 border border-zinc-200 rounded-lg text-xs font-medium focus:ring-1 focus:ring-zinc-900 focus:outline-none"
-                            placeholder="z.B. Mercedes-Benz oder %MAKE%"
+                            placeholder="z.B. Mercedes-Benz oder %CAR_MAKE%"
                           />
                         </div>
                         <div>
@@ -1772,11 +1932,19 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
                             <div className="flex items-center gap-1">
                               <button
                                 type="button"
-                                onClick={() => onUpdateNode({ ...node, brandModel: '%MODEL%' })}
+                                onClick={() => onUpdateNode({ ...node, brandModel: tagInsertFormat === 'active_hosted' ? '%CAR_MODEL%' : '[data.model]' })}
                                 className="text-[10px] text-teal-700 font-mono font-semibold hover:underline bg-teal-50 px-1 py-0.5 rounded border border-teal-200"
-                                title="%MODEL% einsetzen"
+                                title="Modell-Tag einsetzen"
                               >
-                                + %MODEL%
+                                + {tagInsertFormat === 'active_hosted' ? '%CAR_MODEL%' : '[data.model]'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => onUpdateNode({ ...node, brandModel: tagInsertFormat === 'active_hosted' ? '%CAR_MODEL_TYPE%' : '[data.car.make_model]' })}
+                                className="text-[10px] text-teal-700 font-mono font-semibold hover:underline bg-teal-50 px-1 py-0.5 rounded border border-teal-200"
+                                title="Modelltyp einsetzen"
+                              >
+                                + {tagInsertFormat === 'active_hosted' ? '%CAR_MODEL_TYPE%' : '[data.car.make_model]'}
                               </button>
                             </div>
                           </div>
@@ -1785,7 +1953,7 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
                             value={node.brandModel}
                             onChange={(e) => onUpdateNode({ ...node, brandModel: e.target.value })}
                             className="w-full px-2.5 py-1.5 border border-zinc-200 rounded-lg text-xs font-semibold focus:ring-1 focus:ring-zinc-900 focus:outline-none"
-                            placeholder="z.B. AMG GT 63 S oder %MODEL%"
+                            placeholder="z.B. AMG GT 63 S oder %CAR_MODEL%"
                           />
                         </div>
                       </div>
@@ -1799,11 +1967,11 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
                             </label>
                             <button
                               type="button"
-                              onClick={() => onUpdateNode({ ...node, price: '%PRICE%' })}
+                              onClick={() => onUpdateNode({ ...node, price: tagInsertFormat === 'active_hosted' ? '%CAR_PRICE%' : '[data.car.price]' })}
                               className="text-[10px] text-teal-700 font-mono font-semibold hover:underline bg-teal-50 px-1 py-0.5 rounded border border-teal-200"
-                              title="%PRICE% einsetzen"
+                              title="Preis-Tag einsetzen"
                             >
-                              + %PRICE%
+                              + {tagInsertFormat === 'active_hosted' ? '%CAR_PRICE%' : '[data.car.price]'}
                             </button>
                           </div>
                           <input
@@ -1811,7 +1979,7 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
                             value={node.price}
                             onChange={(e) => onUpdateNode({ ...node, price: e.target.value })}
                             className="w-full px-2.5 py-1.5 border border-zinc-200 rounded-lg text-xs font-semibold focus:ring-1 focus:ring-zinc-900 focus:outline-none"
-                            placeholder="CHF 72'500 oder %PRICE%"
+                            placeholder="CHF 72'500 oder %CAR_PRICE%"
                           />
                         </div>
                         <div>
@@ -1822,19 +1990,11 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
                             <div className="flex items-center gap-1">
                               <button
                                 type="button"
-                                onClick={() => onUpdateNode({ ...node, imageUrl: '%IMAGE_OF_LISTING%' })}
+                                onClick={() => onUpdateNode({ ...node, imageUrl: tagInsertFormat === 'active_hosted' ? '%CAR_IMAGE_URL%' : '[data.car.image_url]' })}
                                 className="text-[10px] text-indigo-700 font-mono font-semibold hover:underline bg-indigo-50 px-1 py-0.5 rounded border border-indigo-200"
-                                title="%IMAGE_OF_LISTING% einsetzen"
+                                title="Fahrzeugbild einsetzen"
                               >
-                                + %IMAGE_OF_LISTING%
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => onUpdateNode({ ...node, imageUrl: '%IMAGE%' })}
-                                className="text-[10px] text-indigo-700 font-mono font-semibold hover:underline bg-indigo-50 px-1 py-0.5 rounded border border-indigo-200"
-                                title="%IMAGE% einsetzen"
-                              >
-                                + %IMAGE%
+                                + {tagInsertFormat === 'active_hosted' ? '%CAR_IMAGE_URL%' : '[data.car.image_url]'}
                               </button>
                             </div>
                           </div>
@@ -1843,7 +2003,7 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
                             value={node.imageUrl}
                             onChange={(e) => onUpdateNode({ ...node, imageUrl: e.target.value })}
                             className="w-full px-2.5 py-1.5 border border-zinc-200 rounded-lg text-xs focus:ring-1 focus:ring-zinc-900 focus:outline-none"
-                            placeholder="https://... oder %IMAGE_OF_LISTING% / %IMAGE%"
+                            placeholder="https://... oder %CAR_IMAGE_URL%"
                           />
                         </div>
                       </div>
@@ -1863,11 +2023,11 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
                               </span>
                               <button
                                 type="button"
-                                onClick={() => onUpdateNode({ ...node, date: '%FIRST_REGISTRATION%' })}
+                                onClick={() => onUpdateNode({ ...node, date: tagInsertFormat === 'active_hosted' ? '%CAR_FIRST_REG_DATE%' : '[data.car.first_reg_date]' })}
                                 className="text-[10px] text-teal-700 font-mono font-semibold hover:underline bg-teal-50 px-1 py-0.5 rounded border border-teal-200"
-                                title="%FIRST_REGISTRATION% einsetzen"
+                                title="Erstzulassung einsetzen"
                               >
-                                + %FIRST_REGISTRATION%
+                                + {tagInsertFormat === 'active_hosted' ? '%CAR_FIRST_REG_DATE%' : '[data.car.first_reg_date]'}
                               </button>
                             </div>
                             <input
@@ -1875,7 +2035,7 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
                               value={node.date || ''}
                               onChange={(e) => onUpdateNode({ ...node, date: e.target.value })}
                               className="w-full px-2 py-1 bg-white border border-zinc-200 rounded text-xs focus:ring-1 focus:ring-zinc-900 focus:outline-none"
-                              placeholder="06.2024 oder %FIRST_REGISTRATION%"
+                              placeholder="06.2024 oder %CAR_FIRST_REG_DATE%"
                             />
                           </div>
 
@@ -1888,11 +2048,11 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
                               </span>
                               <button
                                 type="button"
-                                onClick={() => onUpdateNode({ ...node, mileage: '%MILEAGE%' })}
+                                onClick={() => onUpdateNode({ ...node, mileage: tagInsertFormat === 'active_hosted' ? '%CAR_MILEAGE%' : '[data.car.mileage]' })}
                                 className="text-[10px] text-teal-700 font-mono font-semibold hover:underline bg-teal-50 px-1 py-0.5 rounded border border-teal-200"
-                                title="%MILEAGE% einsetzen"
+                                title="Kilometerstand einsetzen"
                               >
-                                + %MILEAGE%
+                                + {tagInsertFormat === 'active_hosted' ? '%CAR_MILEAGE%' : '[data.car.mileage]'}
                               </button>
                             </div>
                             <input
@@ -1900,7 +2060,7 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
                               value={node.mileage || ''}
                               onChange={(e) => onUpdateNode({ ...node, mileage: e.target.value })}
                               className="w-full px-2 py-1 bg-white border border-zinc-200 rounded text-xs focus:ring-1 focus:ring-zinc-900 focus:outline-none"
-                              placeholder="256'984 km oder %MILEAGE%"
+                              placeholder="256'984 km oder %CAR_MILEAGE%"
                             />
                           </div>
 
@@ -1911,21 +2071,23 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
                                 <Zap className="w-3 h-3 text-zinc-500" />
                                 PS / Leistung
                               </span>
-                              <button
-                                type="button"
-                                onClick={() => onUpdateNode({ ...node, power: '%POWER_HP%' })}
-                                className="text-[10px] text-teal-700 font-mono font-semibold hover:underline bg-teal-50 px-1 py-0.5 rounded border border-teal-200"
-                                title="%POWER_HP% einsetzen"
-                              >
-                                + %POWER_HP%
-                              </button>
+                              <div className="flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => onUpdateNode({ ...node, power: tagInsertFormat === 'active_hosted' ? '%CAR_HOURSE_POWER%' : '[data.car.hourse_power]' })}
+                                  className="text-[10px] text-teal-700 font-mono font-semibold hover:underline bg-teal-50 px-1 py-0.5 rounded border border-teal-200"
+                                  title="Leistung PS einsetzen"
+                                >
+                                  + {tagInsertFormat === 'active_hosted' ? '%CAR_HOURSE_POWER%' : '[data.car.hourse_power]'}
+                                </button>
+                              </div>
                             </div>
                             <input
                               type="text"
                               value={node.power || ''}
                               onChange={(e) => onUpdateNode({ ...node, power: e.target.value })}
                               className="w-full px-2 py-1 bg-white border border-zinc-200 rounded text-xs focus:ring-1 focus:ring-zinc-900 focus:outline-none"
-                              placeholder="1296 PS oder %POWER_HP%"
+                              placeholder="150 PS oder %CAR_HOURSE_POWER%"
                             />
                           </div>
 
@@ -1936,21 +2098,23 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
                                 <Sliders className="w-3 h-3 text-zinc-500" />
                                 Schaltung / Getriebe
                               </span>
-                              <button
-                                type="button"
-                                onClick={() => onUpdateNode({ ...node, transmission: '%TRANSMISSION%' })}
-                                className="text-[10px] text-teal-700 font-mono font-semibold hover:underline bg-teal-50 px-1 py-0.5 rounded border border-teal-200"
-                                title="%TRANSMISSION% einsetzen"
-                              >
-                                + %TRANSMISSION%
-                              </button>
+                              <div className="flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => onUpdateNode({ ...node, transmission: tagInsertFormat === 'active_hosted' ? '%CAR_TRANSMISSION%' : '[data.car.transmission_type_translated]' })}
+                                  className="text-[10px] text-teal-700 font-mono font-semibold hover:underline bg-teal-50 px-1 py-0.5 rounded border border-teal-200"
+                                  title="Getriebe einsetzen"
+                                >
+                                  + {tagInsertFormat === 'active_hosted' ? '%CAR_TRANSMISSION%' : '[data.car.transmission_type_translated]'}
+                                </button>
+                              </div>
                             </div>
                             <input
                               type="text"
                               value={node.transmission || ''}
                               onChange={(e) => onUpdateNode({ ...node, transmission: e.target.value })}
                               className="w-full px-2 py-1 bg-white border border-zinc-200 rounded text-xs focus:ring-1 focus:ring-zinc-900 focus:outline-none"
-                              placeholder="Handschaltung oder %TRANSMISSION%"
+                              placeholder="Automat oder %CAR_TRANSMISSION%"
                             />
                           </div>
 
@@ -1961,21 +2125,23 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
                                 <Fuel className="w-3 h-3 text-zinc-500" />
                                 Energie / Treibstoff
                               </span>
-                              <button
-                                type="button"
-                                onClick={() => onUpdateNode({ ...node, fuelType: '%FUEL_TYPE%' })}
-                                className="text-[10px] text-teal-700 font-mono font-semibold hover:underline bg-teal-50 px-1 py-0.5 rounded border border-teal-200"
-                                title="%FUEL_TYPE% einsetzen"
-                              >
-                                + %FUEL_TYPE%
-                              </button>
+                              <div className="flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => onUpdateNode({ ...node, fuelType: tagInsertFormat === 'active_hosted' ? '%CAR_FUEL_TYPE%' : '[data.car.fuel_type_translated]' })}
+                                  className="text-[10px] text-teal-700 font-mono font-semibold hover:underline bg-teal-50 px-1 py-0.5 rounded border border-teal-200"
+                                  title="Treibstoff einsetzen"
+                                >
+                                  + {tagInsertFormat === 'active_hosted' ? '%CAR_FUEL_TYPE%' : '[data.car.fuel_type_translated]'}
+                                </button>
+                              </div>
                             </div>
                             <input
                               type="text"
                               value={node.fuelType || ''}
                               onChange={(e) => onUpdateNode({ ...node, fuelType: e.target.value })}
                               className="w-full px-2 py-1 bg-white border border-zinc-200 rounded text-xs focus:ring-1 focus:ring-zinc-900 focus:outline-none"
-                              placeholder="Plug-in-Hybrid oder %FUEL_TYPE%"
+                              placeholder="Benzin oder %CAR_FUEL_TYPE%"
                             />
                           </div>
 
@@ -1986,21 +2152,23 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
                                 <Car className="w-3 h-3 text-zinc-500" />
                                 Antrieb / Antriebsart
                               </span>
-                              <button
-                                type="button"
-                                onClick={() => onUpdateNode({ ...node, driveTrain: '%DRIVETRAIN%' })}
-                                className="text-[10px] text-teal-700 font-mono font-semibold hover:underline bg-teal-50 px-1 py-0.5 rounded border border-teal-200"
-                                title="%DRIVETRAIN% einsetzen"
-                              >
-                                + %DRIVETRAIN%
-                              </button>
+                              <div className="flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => onUpdateNode({ ...node, driveTrain: tagInsertFormat === 'active_hosted' ? '%CAR_DRIVE_TRAIN%' : '[data.car.drive_train_translated]' })}
+                                  className="text-[10px] text-teal-700 font-mono font-semibold hover:underline bg-teal-50 px-1 py-0.5 rounded border border-teal-200"
+                                  title="Antriebsart einsetzen"
+                                >
+                                  + {tagInsertFormat === 'active_hosted' ? '%CAR_DRIVE_TRAIN%' : '[data.car.drive_train_translated]'}
+                                </button>
+                              </div>
                             </div>
                             <input
                               type="text"
                               value={node.driveTrain || ''}
                               onChange={(e) => onUpdateNode({ ...node, driveTrain: e.target.value })}
                               className="w-full px-2 py-1 bg-white border border-zinc-200 rounded text-xs focus:ring-1 focus:ring-zinc-900 focus:outline-none"
-                              placeholder="Vorderradantrieb oder %DRIVETRAIN%"
+                              placeholder="Allrad oder %CAR_DRIVE_TRAIN%"
                             />
                           </div>
                         </div>
@@ -2037,36 +2205,53 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
                         </div>
                       </div>
 
-                      {/* Quick Tag Button für %LINK_TO_WEBSITE% und %EMAIL% */}
+                      {/* Quick Tag Button für URL, E-Mail und Renew */}
                       <div className="flex items-center gap-1 text-[10px] flex-wrap">
-                        <span className="text-zinc-400">System-Tags:</span>
+                        <span className="text-zinc-400">Quick-Tags:</span>
                         <button
                           type="button"
-                          onClick={() =>
+                          onClick={() => {
+                            const val = tagInsertFormat === 'active_hosted' ? '%WEBSITE_URL%' : '[data.url]';
                             onUpdateNode({
                               ...node,
-                              url: '%LINK_TO_WEBSITE%',
-                              label: node.label ? `${node.label} %LINK_TO_WEBSITE%` : '%LINK_TO_WEBSITE%',
-                            })
-                          }
+                              url: val,
+                              label: node.label ? `${node.label} ${val}` : val,
+                            });
+                          }}
                           className="px-1.5 py-0.5 rounded bg-blue-50 hover:bg-blue-100 text-[#1B3C71] border border-blue-200 font-mono text-[10px] font-semibold transition-colors"
-                          title="%LINK_TO_WEBSITE% Tag einfügen"
+                          title="Webseite-Tag einfügen"
                         >
-                          + %LINK_TO_WEBSITE% (Webseite)
+                          + {tagInsertFormat === 'active_hosted' ? '%WEBSITE_URL%' : '[data.url]'} (Webseite)
                         </button>
                         <button
                           type="button"
-                          onClick={() =>
+                          onClick={() => {
+                            const emailTag = tagInsertFormat === 'active_hosted' ? '%CONTACT_EMAIL%' : '[data.email]';
                             onUpdateNode({
                               ...node,
-                              url: 'mailto:%EMAIL%',
-                              label: node.label ? `${node.label} %EMAIL%` : '%EMAIL%',
-                            })
-                          }
+                              url: `mailto:${emailTag}`,
+                              label: node.label ? `${node.label} ${emailTag}` : emailTag,
+                            });
+                          }}
                           className="px-1.5 py-0.5 rounded bg-purple-50 hover:bg-purple-100 text-purple-950 border border-purple-200 font-mono text-[10px] font-semibold transition-colors"
-                          title="%EMAIL% E-Mail Link einfügen"
+                          title="E-Mail Link einfügen"
                         >
-                          + %EMAIL% (E-Mail)
+                          + {tagInsertFormat === 'active_hosted' ? '%CONTACT_EMAIL%' : '[data.email]'} (E-Mail)
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const renewTag = tagInsertFormat === 'active_hosted' ? '%RENEW_URL%' : '[data.renew_url]';
+                            onUpdateNode({
+                              ...node,
+                              url: renewTag,
+                              label: node.label ? `${node.label} ${renewTag}` : renewTag,
+                            });
+                          }}
+                          className="px-1.5 py-0.5 rounded bg-violet-50 hover:bg-violet-100 text-violet-900 border border-violet-200 font-mono text-[10px] font-semibold transition-colors"
+                          title="Verlängerungslink einfügen"
+                        >
+                          + {tagInsertFormat === 'active_hosted' ? '%RENEW_URL%' : '[data.renew_url]'} (Verlängerung)
                         </button>
                       </div>
 
@@ -2080,7 +2265,7 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
                             value={node.label !== undefined ? node.label : node.url}
                             onChange={(e) => onUpdateNode({ ...node, label: e.target.value })}
                             className="w-full px-2.5 py-1.5 border border-zinc-200 rounded-lg text-xs font-bold text-[#2E3E6C] focus:ring-1 focus:ring-zinc-900 focus:outline-none"
-                            placeholder="z.B. %LINK_TO_WEBSITE% oder Link-Text"
+                            placeholder="z.B. [data.url], [data.renew_url] oder Link-Text"
                           />
                         </div>
                         <div>
@@ -2092,7 +2277,7 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
                             value={node.url || ''}
                             onChange={(e) => onUpdateNode({ ...node, url: e.target.value })}
                             className="w-full px-2.5 py-1.5 border border-zinc-200 rounded-lg text-xs font-mono focus:ring-1 focus:ring-zinc-900 focus:outline-none"
-                            placeholder="z.B. %LINK_TO_WEBSITE% oder https://..."
+                            placeholder="z.B. [data.renew_url], [data.url] oder https://..."
                           />
                         </div>
                       </div>

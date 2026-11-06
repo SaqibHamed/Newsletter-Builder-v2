@@ -109,34 +109,66 @@ export const NewsletterLivePreview: React.FC<NewsletterLivePreviewProps> = ({
       return replaceSystemTags(text, {
         SALUTATION: sampleRecipient.anrede,
         LASTNAME: sampleRecipient.nachname,
+        'data.recipient_title': sampleRecipient.anrede,
+        'data.recipient_name': sampleRecipient.nachname,
+        'data.last_name': sampleRecipient.nachname,
+        'data.first_name': 'Max',
       });
     }
 
-    // 'tags' Modus: Alle CRM-Tags und Aliase werden visuell hervorgehoben dargestellt
-    const parts = text.split(/(%[A-Z0-9_ÄÖÜa-zäöü\-]+%)/g);
+    // 'tags' Modus: Alle IT-Tags (data.xxx, {{data.xxx}}) sowie CRM-Tags (%TAG%) werden visuell hervorgehoben
+    const TAG_REGEX = /(\{\{\s*data\.[a-z0-9_.]+\s*\}\}|\{\s*data\.[a-z0-9_.]+\s*\}|\[data\.[a-z0-9_.]+\]|\bdata\.[a-z0-9_.]+|\[%[A-Z0-9_ÄÖÜa-zäöü\-]+%\]|%[A-Z0-9_ÄÖÜa-zäöü\-]+%)/g;
+    const parts = text.split(TAG_REGEX);
     if (parts.length === 1) return text;
 
     return parts.map((part, i) => {
-      if (!part.startsWith('%') || !part.endsWith('%')) {
+      // Prüfen ob es sich um einen Tag handelt
+      const isTag =
+        part.startsWith('data.') ||
+        part.startsWith('{{') ||
+        part.startsWith('{data.') ||
+        part.startsWith('[data.') ||
+        part.startsWith('[%') ||
+        (part.startsWith('%') && part.endsWith('%'));
+
+      if (!isTag) {
         return part;
       }
 
-      const upper = part.toUpperCase();
-      const matchedTag = SYSTEM_TAGS_LIST.find((t) => t.tag.toUpperCase() === upper);
+      const raw = part.trim();
+      const clean = raw.replace(/^(\{\{|\{|\[%|\[|%)/, '').replace(/(\}\}|\}|%\]|\]|%)$/, '').trim();
+
+      const matchedTag = SYSTEM_TAGS_LIST.find((t) => {
+        const cleanTag = t.tag.replace(/^\[/, '').replace(/\]$/, '').trim().toLowerCase();
+        const cleanAc = t.activeHostedTag ? t.activeHostedTag.replace(/%/g, '').trim().toLowerCase() : '';
+        return (
+          cleanTag === clean.toLowerCase() ||
+          cleanAc === clean.toLowerCase() ||
+          t.tag.toLowerCase() === clean.toLowerCase() ||
+          t.tag.toLowerCase() === raw.toLowerCase() ||
+          (t.activeHostedTag && t.activeHostedTag.toLowerCase() === raw.toLowerCase()) ||
+          (t.aliases && t.aliases.some((a) => {
+            const cleanA = a.replace(/^\[/, '').replace(/\]$/, '').trim().toLowerCase();
+            return cleanA === clean.toLowerCase() || a.toLowerCase() === clean.toLowerCase() || a.toLowerCase() === raw.toLowerCase();
+          })) ||
+          (t.legacyTag && t.legacyTag.toLowerCase() === raw.toLowerCase()) ||
+          (t.legacyTag && t.legacyTag.replace(/%/g, '').toLowerCase() === clean.toLowerCase()) ||
+          (t.parameter && t.parameter.toLowerCase().includes(clean.toLowerCase()))
+        );
+      });
 
       let badgeStyle = "bg-amber-100 text-amber-950 border-amber-300";
-      let catTitle = matchedTag ? `${matchedTag.category}: ${matchedTag.label}` : `System-Tag: ${part}`;
+      let catTitle = matchedTag ? `${matchedTag.category}: ${matchedTag.label} (${matchedTag.tag})` : `System-Tag: ${part}`;
+      const isTagDefined = matchedTag ? matchedTag.isDefined : false;
 
-      if (matchedTag) {
+      if (matchedTag && !matchedTag.isDefined) {
+        // Nicht im Backend definiert (Autolina Emails Types) -> Prominent in ROT markieren
+        badgeStyle = "bg-red-100 text-red-900 border-red-400 font-bold ring-1 ring-red-300/80 shadow-2xs";
+        catTitle = `⚠️ NICHT IM BACKEND DEFINIERT: ${matchedTag.field} (${matchedTag.category})\nParameter: ${matchedTag.parameter || 'Not defined in Autolina Emails Types'}`;
+      } else if (matchedTag && matchedTag.isDefined) {
         switch (matchedTag.category) {
-          case 'Allgemeine Details':
+          case 'Private person information':
             badgeStyle = "bg-sky-100 text-sky-950 border-sky-300 font-bold";
-            break;
-          case 'Address':
-            badgeStyle = "bg-amber-100 text-amber-950 border-amber-300 font-semibold";
-            break;
-          case 'Engagement':
-            badgeStyle = "bg-purple-100 text-purple-950 border-purple-300 font-semibold";
             break;
           case 'Vehicle information':
             badgeStyle = "bg-teal-100 text-teal-950 border-teal-300 font-bold";
@@ -150,24 +182,32 @@ export const NewsletterLivePreview: React.FC<NewsletterLivePreviewProps> = ({
           case 'Transactional information':
             badgeStyle = "bg-cyan-100 text-cyan-950 border-cyan-300 font-semibold";
             break;
+          case 'Technical fields':
+            badgeStyle = "bg-violet-100 text-violet-950 border-violet-300 font-semibold";
+            break;
+          case 'Allgemeine Details':
+            badgeStyle = "bg-sky-100 text-sky-950 border-sky-300 font-bold";
+            break;
+          default:
+            badgeStyle = "bg-zinc-100 text-zinc-950 border-zinc-300 font-semibold";
+            break;
         }
       } else {
-        // Fallback für Legacy-Tags
-        const lower = part.toLowerCase();
-        if (lower.includes('mail')) badgeStyle = "bg-purple-100 text-purple-950 border-purple-300 font-bold";
-        else if (lower.includes('fahrzeug') || lower.includes('marke') || lower.includes('modell') || lower.includes('preis')) badgeStyle = "bg-teal-100 text-teal-950 border-teal-300 font-bold";
-        else if (lower.includes('firma')) badgeStyle = "bg-orange-100 text-orange-950 border-orange-300 font-bold";
-        else if (lower.includes('termin')) badgeStyle = "bg-cyan-100 text-cyan-950 border-cyan-300 font-bold";
-        else if (lower.includes('bild')) badgeStyle = "bg-indigo-100 text-indigo-950 border-indigo-300 font-semibold";
+        // Unbekannter Tag außerhalb der offiziellen Liste
+        badgeStyle = "bg-red-50 text-red-800 border-red-300 font-bold";
+        catTitle = `⚠️ Unbekannter Tag: ${part}`;
       }
 
       return (
         <span
           key={i}
-          className={`inline-flex items-center px-1.5 py-0.5 rounded font-mono text-[0.88em] border mx-0.5 shadow-2xs select-all ${badgeStyle}`}
-          title={`${catTitle} (Beispiel: ${matchedTag?.example || ''})`}
+          className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded font-mono text-[0.88em] border mx-0.5 shadow-2xs select-all ${badgeStyle}`}
+          title={`${catTitle}${matchedTag?.example ? `\nBeispiel: "${matchedTag.example}"` : ''}`}
         >
-          {part}
+          {!isTagDefined && (
+            <span className="w-1.5 h-1.5 rounded-full bg-red-600 shrink-0" title="Nicht im Backend definiert" />
+          )}
+          <span>{part}</span>
         </span>
       );
     });
@@ -300,10 +340,10 @@ export const NewsletterLivePreview: React.FC<NewsletterLivePreviewProps> = ({
                   ? 'bg-amber-600 text-white font-semibold shadow-2xs'
                   : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100'
               }`}
-              title="Original System-Tags %SALUTATION% und %LASTNAME% anzeigen"
+              title="Original IT System-Tags (data.renew_url, data.first_name, data.car.price etc.) anzeigen"
             >
               <Tag className="w-3.5 h-3.5" />
-              <span className="font-mono text-[11px] font-semibold">%SALUTATION% / %LASTNAME%</span>
+              <span className="font-mono text-[11px] font-semibold">data.xxx Tags</span>
             </button>
             <button
               id="preview-mode-sample-btn"

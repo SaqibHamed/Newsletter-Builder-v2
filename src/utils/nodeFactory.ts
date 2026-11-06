@@ -114,25 +114,25 @@ export function createNewNode(type: NodeType): NewsletterNode {
       return {
         id,
         type: 'vehicle_card',
-        imageUrl: '%IMAGE_OF_LISTING%',
-        altText: 'Fahrzeugbild',
-        brand: '%MAKE%',
-        brandModel: '%MODEL%',
-        price: '%PRICE%',
-        date: '%FIRST_REGISTRATION%',
-        mileage: '%MILEAGE%',
-        power: '%POWER_HP%',
-        transmission: '%TRANSMISSION%',
-        fuelType: '%FUEL_TYPE%',
-        driveTrain: '%DRIVETRAIN%',
+        imageUrl: '%CAR_IMAGE_URL%',
+        altText: '%CAR_MAKE% %CAR_MODEL%',
+        brand: '%CAR_MAKE%',
+        brandModel: '%CAR_MODEL%',
+        price: '%CAR_PRICE%',
+        date: '%CAR_FIRST_REG_DATE%',
+        mileage: '%CAR_MILEAGE%',
+        power: '%CAR_HOURSE_POWER%',
+        transmission: '%CAR_TRANSMISSION%',
+        fuelType: '%CAR_FUEL_TYPE%',
+        driveTrain: '%CAR_DRIVE_TRAIN%',
       };
 
     case 'url':
       return {
         id,
         type: 'url',
-        label: '%LINK_TO_WEBSITE%',
-        url: '%LINK_TO_WEBSITE%',
+        label: '%WEBSITE_URL%',
+        url: '%WEBSITE_URL%',
         align: 'left',
       };
 
