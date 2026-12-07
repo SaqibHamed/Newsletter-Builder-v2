@@ -14,6 +14,7 @@ import {
   Car,
   Link as LinkIcon,
   Minimize2,
+  Sparkles,
 } from 'lucide-react';
 import { NodeType } from '../types';
 
@@ -74,6 +75,13 @@ export const availableBricks: BrickDefinition[] = [
     specs: '4:3 Format • 12px Radius',
     description: '4:3 Platzhalter-Box (%% bezeichnung) oder eigene Bild-URL',
     icon: ImageIcon,
+  },
+  {
+    type: 'vector_animation',
+    name: 'VectorAnimation',
+    specs: 'Animiertes SVG • CSS / SMIL',
+    description: 'Lottie-ähnliche Vektor-Animation als SVG-Code, Datei oder URL',
+    icon: Sparkles,
   },
   {
     type: 'bullet_list',

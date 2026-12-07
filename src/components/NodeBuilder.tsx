@@ -272,6 +272,22 @@ export const NodeBuilder: React.FC<NodeBuilderProps> = ({
             </span>
           </button>
 
+          {/* 4b. VectorAnimation */}
+          <button
+            id="add-node-vector-animation"
+            type="button"
+            onClick={() => addNode('vector_animation')}
+            className="p-2 text-left bg-white hover:bg-teal-50/50 border border-slate-200 hover:border-teal-300 rounded-lg transition-all group shadow-2xs"
+          >
+            <div className="flex items-center gap-1.5 text-teal-700 font-semibold text-xs mb-0.5">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>VectorAnimation</span>
+            </div>
+            <span className="text-[10px] text-slate-500 block leading-tight">
+              Animiertes SVG (wie Lottie)
+            </span>
+          </button>
+
           {/* 5. Aufzählung Listed */}
           <button
             id="add-node-bullet-list"

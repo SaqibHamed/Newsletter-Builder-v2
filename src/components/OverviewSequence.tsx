@@ -20,6 +20,7 @@ import {
   Car,
   Link as LinkIcon,
   Minimize2,
+  Sparkles,
 } from 'lucide-react';
 import { NewsletterNode, NodeType } from '../types';
 import { createNewNode } from '../utils/nodeFactory';
@@ -31,6 +32,7 @@ const nodeIcons: Record<NodeType, React.ComponentType<{ className?: string }>> =
   paragraph: AlignLeft,
   gap_absorber: Minimize2,
   graphic: ImageIcon,
+  vector_animation: Sparkles,
   bullet_list: ListIcon,
   numbered_list: ListOrdered,
   two_col_left_graphic: Columns2,
@@ -47,6 +49,7 @@ const nodeLabels: Record<NodeType, { title: string }> = {
   paragraph: { title: 'Textabschnitt' },
   gap_absorber: { title: 'Gap-Absorber (Abstand reduzieren)' },
   graphic: { title: 'Grafik / Bild' },
+  vector_animation: { title: 'VectorAnimation' },
   bullet_list: { title: 'Aufzählung Listed' },
   numbered_list: { title: 'Aufzählung Nummeriert' },
   two_col_left_graphic: { title: '2 Spalten (L-Grafik)' },
@@ -67,6 +70,10 @@ function getNodeSnippet(node: NewsletterNode): string {
       return node.text ? node.text.replace(/\n+/g, ' ').slice(0, 75) : '(Kein Text eingetragen)';
     case 'graphic':
       return node.caption ? `Bild: ${node.caption}` : node.altText ? `Bild: ${node.altText}` : 'Bild ohne Bildunterschrift';
+    case 'vector_animation':
+      return node.altText
+        ? `SVG: ${node.altText} (${node.maxWidth ?? 180}px)`
+        : `VectorAnimation (${node.sourceMode === 'url' ? 'URL' : 'SVG-Code'})`;
     case 'vehicle_card':
       return `${node.brandModel || 'Fahrzeug'} • ${node.price || 'CHF'}`;
     case 'url':

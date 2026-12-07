@@ -48,6 +48,7 @@ import {
   formatPlaceholderTag,
   isPlaceholderGraphic,
 } from '../utils/autolinaAssets';
+import { VectorAnimationEditorFields } from './VectorAnimationEditorFields';
 
 interface CombinedOverviewEditorProps {
   nodes: NewsletterNode[];
@@ -222,6 +223,12 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
           label: 'Grafik',
           badge: 'Bild',
         };
+      case 'vector_animation':
+        return {
+          icon: <Sparkles className="w-3.5 h-3.5 text-teal-600" />,
+          label: 'VectorAnimation',
+          badge: 'SVG Anim',
+        };
       case 'bullet_list':
         return {
           icon: <ListIcon className="w-3.5 h-3.5 text-zinc-900" />,
@@ -285,6 +292,12 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
         return node.text ? node.text.slice(0, 42) + (node.text.length > 42 ? '…' : '') : '(Leer)';
       case 'graphic':
         return node.altText || node.caption || 'Grafik';
+      case 'vector_animation':
+        return node.altText
+          ? `${node.altText} (${node.maxWidth ?? 180}px)`
+          : node.sourceMode === 'url'
+          ? 'SVG-URL Animation'
+          : 'SVG-Code Animation';
       case 'bullet_list':
       case 'numbered_list':
         return `${node.items.length} Aufzählungspunkte`;
@@ -418,6 +431,7 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
         'paragraph',
         'gap_absorber',
         'graphic',
+        'vector_animation',
         'bullet_list',
         'numbered_list',
         'two_col_left_graphic',
@@ -1530,6 +1544,14 @@ export const CombinedOverviewEditor: React.FC<CombinedOverviewEditorProps> = ({
                         </div>
                       </div>
                     </div>
+                  )}
+
+                  {/* 4b. VectorAnimation Node (Animiertes SVG) */}
+                  {node.type === 'vector_animation' && (
+                    <VectorAnimationEditorFields
+                      node={node}
+                      onUpdateNode={(updated) => onUpdateNode(updated)}
+                    />
                   )}
 
                   {/* 5. Bullet List */}

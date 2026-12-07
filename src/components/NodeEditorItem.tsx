@@ -29,6 +29,7 @@ import {
   Minimize2,
 } from 'lucide-react';
 import { NewsletterNode, NodeType } from '../types';
+import { VectorAnimationEditorFields } from './VectorAnimationEditorFields';
 
 interface NodeEditorItemProps {
   node: NewsletterNode;
@@ -80,6 +81,12 @@ const nodeTypeMeta: Record<
     icon: ImageIcon,
     color: 'bg-amber-50 text-amber-700 border-amber-200',
     badge: 'Bild / Grafik',
+  },
+  vector_animation: {
+    label: 'VectorAnimation',
+    icon: Sparkles,
+    color: 'bg-teal-50 text-teal-700 border-teal-200',
+    badge: 'Animiertes SVG',
   },
   bullet_list: {
     label: 'Aufzählung Listed',
@@ -530,6 +537,14 @@ export const NodeEditorItem: React.FC<NodeEditorItemProps> = ({
                 </div>
               </div>
             </div>
+          )}
+
+          {/* 4b. VECTORANIMATION (ANIMIERTES SVG) */}
+          {node.type === 'vector_animation' && (
+            <VectorAnimationEditorFields
+              node={node}
+              onUpdateNode={(updated) => onUpdate(updated)}
+            />
           )}
 
           {/* 5. AUFZÄHLUNG LISTED (BULLETS) */}

@@ -21,6 +21,7 @@ import {
   Layout,
   Mail,
   Image as ImageIcon,
+  Sparkles,
 } from 'lucide-react';
 import { CompanySettings, NewsletterMeta, NewsletterNode, NodeType, PreviewDevice } from '../types';
 import { sampleTemplates } from '../data/defaultNewsletter';
@@ -50,6 +51,11 @@ import {
   VehicleFuelIcon,
   VehicleDriveIcon,
 } from './AutolinaBrandAssets';
+import {
+  svgToSafeDataUri,
+  sanitizeSafeUrl,
+  sanitizeBackgroundColor,
+} from '../utils/svgAnimation';
 
 interface NewsletterLivePreviewProps {
   nodes: NewsletterNode[];
@@ -625,6 +631,7 @@ export const NewsletterLivePreview: React.FC<NewsletterLivePreviewProps> = ({
                   'paragraph',
                   'gap_absorber',
                   'graphic',
+                  'vector_animation',
                   'bullet_list',
                   'numbered_list',
                   'two_col_left_graphic',
@@ -670,6 +677,7 @@ export const NewsletterLivePreview: React.FC<NewsletterLivePreviewProps> = ({
                     'paragraph',
                     'gap_absorber',
                     'graphic',
+                    'vector_animation',
                     'bullet_list',
                     'numbered_list',
                     'two_col_left_graphic',
@@ -837,6 +845,101 @@ export const NewsletterLivePreview: React.FC<NewsletterLivePreviewProps> = ({
                         )}
                         {node.caption && (
                           <p className="nl-caption">{renderWithTags(node.caption)}</p>
+                        )}
+                      </div>
+                    );
+                  }
+
+                  case 'vector_animation': {
+                    const align = node.align || 'center';
+                    const alignFlex =
+                      align === 'left'
+                        ? 'items-start text-left'
+                        : align === 'right'
+                        ? 'items-end text-right'
+                        : 'items-center text-center';
+                    const maxWidth = Math.max(48, Math.min(536, Math.round(node.maxWidth || 536)));
+                    const isFullWidth = maxWidth >= 536;
+                    const bgColor = sanitizeBackgroundColor(node.backgroundColor);
+                    const borderRadius = Math.max(0, Math.min(32, Math.round(node.borderRadius ?? 12)));
+                    const mediaSrc =
+                      node.sourceMode === 'code'
+                        ? svgToSafeDataUri(node.svgCode)
+                        : sanitizeSafeUrl(node.svgUrl, { allowTemplateTag: false }) || null;
+                    const safeLink = sanitizeSafeUrl(node.linkUrl, { allowTemplateTag: false });
+
+                    const imgEl = mediaSrc ? (
+                      <img
+                        src={mediaSrc}
+                        alt={node.altText || 'VectorAnimation'}
+                        className="block w-full h-auto select-none"
+                        style={{
+                          width: '100%',
+                          maxWidth: isFullWidth ? '100%' : `${maxWidth}px`,
+                          height: 'auto',
+                          borderRadius: bgColor === 'transparent' ? '0px' : `${Math.max(0, borderRadius - 4)}px`,
+                        }}
+                      />
+                    ) : (
+                      <div
+                        className="w-full rounded-[12px] bg-[#F4F4F6] border border-dashed border-zinc-300 flex flex-col items-center justify-center p-6 text-center select-none"
+                        style={{ maxWidth: isFullWidth ? '100%' : `${maxWidth}px`, minHeight: '140px' }}
+                      >
+                        <Sparkles className="w-5 h-5 text-teal-600 mb-1.5" />
+                        <span className="font-mono text-xs font-semibold text-zinc-600">
+                          VectorAnimation (SVG)
+                        </span>
+                      </div>
+                    );
+
+                    const wrappedVisual = safeLink ? (
+                      <a
+                        href={safeLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.preventDefault()}
+                        className="block w-full"
+                        style={{ maxWidth: isFullWidth ? '100%' : `${maxWidth}px` }}
+                      >
+                        {imgEl}
+                      </a>
+                    ) : (
+                      imgEl
+                    );
+
+                    return (
+                      <div
+                        key={node.id}
+                        onClick={() => onSelectNode?.(node.id)}
+                        className={`nl-graphic flex flex-col ${alignFlex} ${interactiveClasses} relative group`}
+                      >
+                        <div
+                          className={`w-full flex ${
+                            align === 'left'
+                              ? 'justify-start'
+                              : align === 'right'
+                              ? 'justify-end'
+                              : 'justify-center'
+                          }`}
+                          style={
+                            bgColor !== 'transparent'
+                              ? {
+                                  backgroundColor: bgColor,
+                                  borderRadius: `${borderRadius}px`,
+                                  padding: '12px',
+                                }
+                              : undefined
+                          }
+                        >
+                          {wrappedVisual}
+                        </div>
+                        {node.caption && (
+                          <p
+                            className="nl-caption w-full"
+                            style={{ textAlign: align }}
+                          >
+                            {renderWithTags(node.caption)}
+                          </p>
                         )}
                       </div>
                     );

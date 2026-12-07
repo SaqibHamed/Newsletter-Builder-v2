@@ -5,6 +5,7 @@ export type NodeType =
   | 'paragraph'
   | 'gap_absorber'
   | 'graphic'
+  | 'vector_animation'
   | 'bullet_list'
   | 'numbered_list'
   | 'two_col_left_graphic'
@@ -56,6 +57,21 @@ export interface GraphicNode extends BaseNode {
   caption?: string;
   linkUrl?: string;
   fullWidth?: boolean;
+}
+
+export interface VectorAnimationNode extends BaseNode {
+  type: 'vector_animation';
+  sourceMode: 'code' | 'url';
+  svgCode: string;
+  svgUrl: string;
+  fallbackImageUrl?: string;
+  altText: string;
+  caption?: string;
+  linkUrl?: string;
+  align?: 'left' | 'center' | 'right';
+  maxWidth?: number; // Breite in px (z.B. 160, 240, 360, 536)
+  backgroundColor?: string; // z.B. 'transparent', '#F4F4F6', '#FFFFFF'
+  borderRadius?: number; // z.B. 12
 }
 
 export interface BulletListNode extends BaseNode {
@@ -125,6 +141,7 @@ export type NewsletterNode =
   | ParagraphNode
   | GapAbsorberNode
   | GraphicNode
+  | VectorAnimationNode
   | BulletListNode
   | NumberedListNode
   | TwoColLeftGraphicNode

@@ -11,6 +11,11 @@ import {
   convertToActiveHostedTags,
   replaceSystemTags,
 } from './autolinaAssets';
+import {
+  prepareEmailInlineSvg,
+  sanitizeSafeUrl,
+  sanitizeBackgroundColor,
+} from './svgAnimation';
 
 export type EmailExportFormat = 'active_hosted' | 'it_tags' | 'sample_data';
 
@@ -124,6 +129,84 @@ export function generateEmailHtml(
             <tr>
               <td align="center" style="padding:0;text-align:center;">
                 ${mediaHtml}${captionHtml}
+              </td>
+            </tr>`;
+      }
+
+      case 'vector_animation': {
+        const align: 'left' | 'center' | 'right' =
+          node.align === 'left' || node.align === 'right' ? node.align : 'center';
+        const maxWidth = Math.max(48, Math.min(536, Math.round(node.maxWidth || 536)));
+        const bgColor = sanitizeBackgroundColor(node.backgroundColor);
+        const borderRadius = Math.max(0, Math.min(32, Math.round(node.borderRadius ?? 12)));
+        const safeLink = sanitizeSafeUrl(replacePersonalization(node.linkUrl || ''), {
+          allowTemplateTag: true,
+        });
+        const safeFallback = sanitizeSafeUrl(replacePersonalization(node.fallbackImageUrl || ''), {
+          allowRasterDataUri: true,
+          allowTemplateTag: true,
+        });
+        const alt = escapeAttr(replacePersonalization(node.altText || 'VectorAnimation'));
+        const marginAlign = align === 'center' ? '0 auto' : align === 'right' ? '0 0 0 auto' : '0';
+
+        const captionHtml = node.caption
+          ? `\n                <p class="nl-font" style="margin:8px 0 0 0;font-family:'Inter',Verdana,sans-serif;font-size:14px;line-height:150%;color:#666666;text-align:${align};">${escapeHtml(replacePersonalization(node.caption))}</p>`
+          : '';
+
+        let animationCoreHtml = '';
+        if (node.sourceMode === 'url') {
+          const safeSvgUrl = sanitizeSafeUrl(replacePersonalization(node.svgUrl || ''), {
+            allowTemplateTag: true,
+          });
+          if (safeSvgUrl) {
+            const svgImgHtml = `<img src="${escapeAttr(safeSvgUrl)}" alt="${alt}" width="${maxWidth}" border="0" style="display:block;width:100%;max-width:${maxWidth}px;height:auto;border:0;outline:none;text-decoration:none;margin:${marginAlign};" />`;
+            if (safeFallback) {
+              animationCoreHtml = `<!--[if !mso]><!-->${svgImgHtml}<!--<![endif]--><!--[if mso]><img src="${escapeAttr(safeFallback)}" alt="${alt}" width="${maxWidth}" border="0" style="display:block;width:${maxWidth}px;max-width:100%;height:auto;border:0;margin:${marginAlign};" /><![endif]-->`;
+            } else {
+              animationCoreHtml = svgImgHtml;
+            }
+          }
+        } else {
+          const inlineSvg = prepareEmailInlineSvg(node.svgCode, maxWidth);
+          if (inlineSvg) {
+            const svgWrapper = `<!--[if !mso]><!--><div style="display:block;width:100%;max-width:${maxWidth}px;line-height:0;margin:${marginAlign};">${inlineSvg}</div><!--<![endif]-->`;
+            if (safeFallback) {
+              animationCoreHtml = `${svgWrapper}<!--[if mso]><img src="${escapeAttr(safeFallback)}" alt="${alt}" width="${maxWidth}" border="0" style="display:block;width:${maxWidth}px;max-width:100%;height:auto;border:0;margin:${marginAlign};" /><![endif]-->`;
+            } else {
+              animationCoreHtml = svgWrapper;
+            }
+          }
+        }
+
+        if (!animationCoreHtml) {
+          animationCoreHtml = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:${maxWidth}px;border-collapse:separate;margin:${marginAlign};">
+                  <tr>
+                    <td align="center" valign="middle" height="140" bgcolor="#F4F4F6" style="height:140px;background-color:#F4F4F6;border:1px dashed #CBD5E1;border-radius:${borderRadius}px;text-align:center;padding:20px;">
+                      <span class="nl-font" style="font-family:'Inter',Verdana,sans-serif;font-size:13px;font-weight:bold;color:#64748B;">VectorAnimation (SVG)</span>
+                    </td>
+                  </tr>
+                </table>`;
+        }
+
+        const linkedHtml = safeLink
+          ? `<a href="${escapeAttr(safeLink)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:block;border:0;width:100%;max-width:${maxWidth}px;margin:${marginAlign};">${animationCoreHtml}</a>`
+          : animationCoreHtml;
+
+        const containerHtml =
+          bgColor !== 'transparent'
+            ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:separate;">
+                  <tr>
+                    <td align="${align}" bgcolor="${bgColor}" style="background-color:${bgColor};border-radius:${borderRadius}px;padding:12px;text-align:${align};">
+                      ${linkedHtml}
+                    </td>
+                  </tr>
+                </table>`
+            : linkedHtml;
+
+        return `            <!-- VECTORANIMATION (ANIMIERTES SVG) -->
+            <tr>
+              <td align="${align}" style="padding:0;text-align:${align};">
+                ${containerHtml}${captionHtml}
               </td>
             </tr>`;
       }

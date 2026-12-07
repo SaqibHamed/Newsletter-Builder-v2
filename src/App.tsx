@@ -168,11 +168,16 @@ export default function App() {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const getBrickDisplayName = (type: NodeType): string => {
+    if (type === 'vector_animation') return 'VectorAnimation';
+    return type;
+  };
+
   const handleAddBrick = (type: NodeType) => {
     const newNode = createNewNode(type);
     setNodes((prev) => [...prev, newNode]);
     setSelectedNodeId(newNode.id);
-    showToast(`Baustein "${type}" hinzugefügt`);
+    showToast(`Baustein "${getBrickDisplayName(type)}" hinzugefügt`);
   };
 
   const handleInsertBrickAtIndex = (type: NodeType, targetIndex: number) => {
@@ -182,7 +187,7 @@ export default function App() {
     updated.splice(safeIndex, 0, newNode);
     setNodes(updated);
     setSelectedNodeId(newNode.id);
-    showToast(`Baustein "${type}" eingefügt`);
+    showToast(`Baustein "${getBrickDisplayName(type)}" eingefügt`);
   };
 
   const handleUpdateNode = (updatedNode: NewsletterNode) => {

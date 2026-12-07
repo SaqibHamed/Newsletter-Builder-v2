@@ -17,6 +17,7 @@ import {
   Info,
 } from 'lucide-react';
 import { NewsletterMeta, NewsletterNode } from '../types';
+import { VectorAnimationEditorFields } from './VectorAnimationEditorFields';
 
 interface SelectedBrickEditorProps {
   node: NewsletterNode | null;
@@ -92,6 +93,11 @@ export const SelectedBrickEditor: React.FC<SelectedBrickEditorProps> = ({
           {node.type === 'paragraph' && (
             <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-white text-zinc-700 border border-zinc-200">
               16px Regular
+            </span>
+          )}
+          {node.type === 'vector_animation' && (
+            <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200">
+              VectorAnimation (SVG)
             </span>
           )}
         </div>
@@ -354,6 +360,13 @@ export const SelectedBrickEditor: React.FC<SelectedBrickEditorProps> = ({
             />
           </div>
         </div>
+      )}
+
+      {node.type === 'vector_animation' && (
+        <VectorAnimationEditorFields
+          node={node}
+          onUpdateNode={(updated) => onUpdateNode(updated)}
+        />
       )}
 
       {node.type === 'bullet_list' && (

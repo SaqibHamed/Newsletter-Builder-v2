@@ -1,4 +1,5 @@
 import { NewsletterNode, NodeType } from '../types';
+import { VECTOR_ANIMATION_PRESETS } from './svgAnimation';
 
 export function createNewNode(type: NodeType): NewsletterNode {
   const id = `node-${type}-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
@@ -53,6 +54,25 @@ export function createNewNode(type: NodeType): NewsletterNode {
         caption: '',
         fullWidth: true,
       };
+
+    case 'vector_animation': {
+      const defaultPreset = VECTOR_ANIMATION_PRESETS[0];
+      return {
+        id,
+        type: 'vector_animation',
+        sourceMode: 'code',
+        svgCode: defaultPreset.svgCode,
+        svgUrl: '',
+        fallbackImageUrl: '',
+        altText: defaultPreset.altText,
+        caption: '',
+        linkUrl: '',
+        align: 'center',
+        maxWidth: 536,
+        backgroundColor: 'transparent',
+        borderRadius: 12,
+      };
+    }
 
     case 'bullet_list':
       return {
